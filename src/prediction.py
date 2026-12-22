@@ -19,8 +19,8 @@ LABELS = {
     "stays_in_weekend_nights": "Weekend nights", "stays_in_week_nights": "Week nights", "adults": "Adults",
     "children": "Children", "babies": "Babies", "meal": "Meal plan", "market_segment": "Market segment",
     "distribution_channel": "Booking channel", "is_repeated_guest": "Returning guest",
-    "reserved_room_type": "Room type code", "customer_type": "Customer type",
-    "booked_via_agent": "Booked through an agent", "booked_by_company": "Booked by a company",
+    "reserved_room_type": "Room type code", "booked_via_agent": "Booked through an agent",
+    "booked_by_company": "Booked by a company",
 }
 
 
@@ -87,6 +87,9 @@ def input_warnings(booking: dict, frozen: dict) -> list[str]:
         value = booking.get(name)
         if value is not None and not low <= value <= high:
             warnings.append(f"{LABELS[name]} = {value:g} is outside the training data ({low:g} to {high:g}).")
+    lead, longest = booking.get("lead_time"), frozen["longest_validated_lead_time"]
+    if lead is not None and longest < lead <= frozen["training_limits"]["lead_time"][1]:
+        warnings.append(f"The system was checked on bookings made up to {longest} days ahead. This one is {lead:g} days ahead, so its score is less certain.")
     for name, known in frozen["categories"].items():
         if booking.get(name) is not None and booking[name] not in known:
             warnings.append(f"{LABELS[name]} '{booking[name]}' did not appear in the training data.")

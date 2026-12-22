@@ -1,14 +1,15 @@
 {
-  "version": "1.0.0",
-  "frozen_at_utc": "2026-12-22T20:26:54+00:00",
-  "git_commit_before_freeze": "01c04fe",
-  "model": "SVM (RBF)",
+  "version": "2.0.0",
+  "frozen_at_utc": "2026-12-22T21:36:40+00:00",
+  "git_commit_before_freeze": "4a64899",
+  "model": "Random Forest",
   "params": {
-    "C": 10,
-    "gamma": 0.01,
-    "kernel": "rbf"
+    "max_depth": 14,
+    "min_samples_leaf": 30,
+    "max_features": 0.2,
+    "n_estimators": 200
   },
-  "threshold": 1.917320463547956,
+  "threshold": 0.6566785129691501,
   "threshold_rule": "minimum validation cost, ties to the higher threshold",
   "decision_rule": "flag for review if score >= threshold",
   "features": [
@@ -26,11 +27,11 @@
     "meal",
     "market_segment",
     "distribution_channel",
-    "reserved_room_type",
-    "customer_type"
+    "reserved_room_type"
   ],
-  "preprocessing": "median imputation + StandardScaler; most-frequent imputation + one-hot encoding (min_frequency=30)",
+  "preprocessing": "median imputation (no scaling); most-frequent imputation + one-hot encoding (min_frequency=30)",
   "training_policy": "fitted on arrivals 2015-07-01 to 2016-06-30 only, no refit",
+  "validation_cohort": "arrivals 2016-07-01 to 2016-12-31 created after 2016-06-30",
   "seed": 42,
   "costs": {
     "false_positive": 2,
@@ -40,102 +41,102 @@
   "score_groups": [
     {
       "group": 1,
-      "score_low": -2.8133875323991564,
-      "score_high": -1.2516742075279248,
-      "mean_score": -1.5090870715192777,
-      "bookings": 2949,
-      "cancellations": 517,
-      "observed_rate": 0.17531366564937267,
+      "score_low": 0.0294769847561157,
+      "score_high": 0.09481659915418555,
+      "mean_score": 0.06945060663698772,
+      "bookings": 1448,
+      "cancellations": 97,
+      "observed_rate": 0.06698895027624309,
       "enough_data": true
     },
     {
       "group": 2,
-      "score_low": -1.2516408704377964,
-      "score_high": -1.125699360257604,
-      "mean_score": -1.182236558457571,
-      "bookings": 2949,
-      "cancellations": 651,
-      "observed_rate": 0.22075279755849442,
+      "score_low": 0.09484260182865425,
+      "score_high": 0.12838114295561312,
+      "mean_score": 0.11139532579781546,
+      "bookings": 1446,
+      "cancellations": 110,
+      "observed_rate": 0.07607192254495158,
       "enough_data": true
     },
     {
       "group": 3,
-      "score_low": -1.1256429588004602,
-      "score_high": -1.0388926074988658,
-      "mean_score": -1.0809560373076377,
-      "bookings": 2948,
-      "cancellations": 726,
-      "observed_rate": 0.2462686567164179,
+      "score_low": 0.12839602424354074,
+      "score_high": 0.17083661090130614,
+      "mean_score": 0.14927908482393018,
+      "bookings": 1448,
+      "cancellations": 192,
+      "observed_rate": 0.13259668508287292,
       "enough_data": true
     },
     {
       "group": 4,
-      "score_low": -1.0388885478910745,
-      "score_high": -0.9489563667435392,
-      "mean_score": -0.9953708653815541,
-      "bookings": 2947,
-      "cancellations": 821,
-      "observed_rate": 0.2785883949779437,
+      "score_low": 0.17087672389725078,
+      "score_high": 0.2195763311741414,
+      "mean_score": 0.1943978568092362,
+      "bookings": 1446,
+      "cancellations": 247,
+      "observed_rate": 0.17081604426002767,
       "enough_data": true
     },
     {
       "group": 5,
-      "score_low": -0.9489560418776664,
-      "score_high": -0.8176865278623457,
-      "mean_score": -0.8892447971495047,
-      "bookings": 2948,
-      "cancellations": 1014,
-      "observed_rate": 0.3439620081411126,
+      "score_low": 0.2196147921002085,
+      "score_high": 0.2607234403938607,
+      "mean_score": 0.2428282870246595,
+      "bookings": 1447,
+      "cancellations": 347,
+      "observed_rate": 0.2398064961990325,
       "enough_data": true
     },
     {
       "group": 6,
-      "score_low": -0.8176430369748411,
-      "score_high": -0.5927636030428098,
-      "mean_score": -0.7130684562070095,
-      "bookings": 2949,
-      "cancellations": 1090,
-      "observed_rate": 0.36961681926076634,
+      "score_low": 0.2607928794627156,
+      "score_high": 0.28761468378007554,
+      "mean_score": 0.2744647201916275,
+      "bookings": 1447,
+      "cancellations": 496,
+      "observed_rate": 0.3427781617138908,
       "enough_data": true
     },
     {
       "group": 7,
-      "score_low": -0.592685687353862,
-      "score_high": -0.3043742260184634,
-      "mean_score": -0.45627046038310465,
-      "bookings": 2948,
-      "cancellations": 1158,
-      "observed_rate": 0.39280868385345996,
+      "score_low": 0.2876241644384365,
+      "score_high": 0.3196622002975551,
+      "mean_score": 0.3041293870273762,
+      "bookings": 1448,
+      "cancellations": 500,
+      "observed_rate": 0.3453038674033149,
       "enough_data": true
     },
     {
       "group": 8,
-      "score_low": -0.3038655974528639,
-      "score_high": 0.10026228158382208,
-      "mean_score": -0.11929153512561026,
-      "bookings": 2948,
-      "cancellations": 1097,
-      "observed_rate": 0.3721166892808684,
+      "score_low": 0.31968234164378795,
+      "score_high": 0.34884611185067915,
+      "mean_score": 0.3337116085847762,
+      "bookings": 1494,
+      "cancellations": 565,
+      "observed_rate": 0.3781793842034806,
       "enough_data": true
     },
     {
       "group": 9,
-      "score_low": 0.10030888331298923,
-      "score_high": 1.3287917462818888,
-      "mean_score": 0.553033115781627,
-      "bookings": 2948,
-      "cancellations": 1145,
-      "observed_rate": 0.3883989145183175,
+      "score_low": 0.3488503616568477,
+      "score_high": 0.37949773247344043,
+      "mean_score": 0.3629131533926903,
+      "bookings": 1399,
+      "cancellations": 631,
+      "observed_rate": 0.451036454610436,
       "enough_data": true
     },
     {
       "group": 10,
-      "score_low": 1.3308591560713199,
-      "score_high": 7.964389706667005,
-      "mean_score": 3.678059390677235,
-      "bookings": 2948,
-      "cancellations": 2665,
-      "observed_rate": 0.9040027137042063,
+      "score_low": 0.37964395460261924,
+      "score_high": 0.778201241893613,
+      "mean_score": 0.43382106316734526,
+      "bookings": 1447,
+      "cancellations": 647,
+      "observed_rate": 0.44713199723566,
       "enough_data": true
     }
   ],
@@ -154,8 +155,7 @@
     "meal": "BB",
     "market_segment": "Online TA",
     "distribution_channel": "TA/TO",
-    "reserved_room_type": "A",
-    "customer_type": "Transient"
+    "reserved_room_type": "A"
   },
   "training_limits": {
     "lead_time": [
@@ -183,6 +183,7 @@
       10.0
     ]
   },
+  "longest_validated_lead_time": 177,
   "categories": {
     "hotel": [
       "City Hotel",
@@ -233,15 +234,9 @@
       "G",
       "H",
       "L"
-    ],
-    "customer_type": [
-      "Contract",
-      "Group",
-      "Transient",
-      "Transient-Party"
     ]
   },
-  "model_sha256": "9fbc92cbbe36bf8e4fb68cb4fa4edec2506b373f466b3323066de0781b5b3c86",
+  "model_sha256": "e0329e77d7f96e1d2944ca5ade2d79ce9a04d89278a01b6e4e7daa076a761c2c",
   "dataset_sha256": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
   "split_manifest_sha256": "65b0f19cf7077923e7fb2b2dc676c5fa9ac37a71665587e9f1e0dcebc34c4aa6",
   "environment": {

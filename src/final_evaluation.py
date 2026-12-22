@@ -68,21 +68,24 @@ def evaluate(frozen, model, raw: pd.DataFrame) -> dict:
     decisions = {frozen["model"]: flagged}
     for name, dummy in dummy_policies().items():
         decisions[name] = dummy.fit(train[config.FEATURES[:1]], train[config.TARGET]).predict(data[["row_id"]])
-    results = [{"policy": n, **all_metrics(y, d, scores if n == frozen["model"] else None)} for n, d in decisions.items()]
-    subsets = {"Prospective: created after 30 June 2016": prospective_mask(data, config.TRAIN_END).to_numpy(),
-               "City Hotel": (data["hotel"] == "City Hotel").to_numpy(), "Resort Hotel": (data["hotel"] == "Resort Hotel").to_numpy()}
+    # Primary cohort: bookings created after 31 December 2016, when model AND threshold already existed.
+    primary = prospective_mask(data, config.VALIDATION_END).to_numpy()
+    results = [{"policy": n, **all_metrics(y[primary], d[primary], scores[primary] if n == frozen["model"] else None)} for n, d in decisions.items()]
+    subsets = {"All 2017 arrivals": np.ones(len(data), bool), "Created after 30 June 2016": prospective_mask(data, config.TRAIN_END).to_numpy(),
+               "Primary, City Hotel": primary & (data["hotel"] == "City Hotel").to_numpy(),
+               "Primary, Resort Hotel": primary & (data["hotel"] == "Resort Hotel").to_numpy()}
     by_subset = [{"subset": s, "policy": n, "bookings": int(m.sum()), "cancellation_rate": y[m].mean(),
                   **all_metrics(y[m], decisions[n][m], scores[m] if n == frozen["model"] else None)}
                  for s, m in subsets.items() for n in (frozen["model"], NEVER)]
     member = [g["group"] if (g := find_score_group(frozen["score_groups"], s)) else 0 for s in scores]
-    observed = pd.DataFrame({"group": member, "y": y}).groupby("group")["y"].agg(["size", "mean"]).reset_index()
+    observed = pd.DataFrame({"group": member, "y": y})[primary].groupby("group")["y"].agg(["size", "mean"]).reset_index()
     validation_rate = {g["group"]: g["observed_rate"] for g in frozen["score_groups"]}
     observed["validation_rate"] = observed["group"].map(validation_rate)
     return {"results": pd.DataFrame(results), "subsets": pd.DataFrame(by_subset),
-            "intervals": day_bootstrap(data, decisions, NEVER),
+            "intervals": day_bootstrap(data[primary].reset_index(drop=True), {n: d[primary] for n, d in decisions.items()}, NEVER),
             "score_groups": observed.rename(columns={"size": "bookings", "mean": "observed_rate"}),
-            "predictions": pd.DataFrame({"row_id": data["row_id"], "actual": y, "score": scores, "flagged": flagged}),
-            "raw_rows": len(raw), "rows": len(data), "cancellation_rate": float(np.mean(y))}
+            "predictions": pd.DataFrame({"row_id": data["row_id"], "actual": y, "score": scores, "flagged": flagged, "primary": primary}),
+            "raw_rows": len(raw), "rows": len(data), "primary_rows": int(primary.sum()), "cancellation_rate": float(np.mean(y[primary]))}
 
 
 def main(argv=None):
@@ -97,7 +100,7 @@ def main(argv=None):
         out[key].to_csv(config.FINAL_TEST_DIR / f"{key}.csv", index=False)
     out["predictions"].to_csv(config.FINAL_TEST_DIR / "predictions.csv.gz", index=False)
     lock = json.loads(LOCK.read_text())
-    lock |= {"status": "completed", "raw_rows": out["raw_rows"], "rows_after_cleaning": out["rows"],
+    lock |= {"status": "completed", "raw_rows": out["raw_rows"], "rows_after_cleaning": out["rows"], "primary_rows": out["primary_rows"],
              "cancellation_rate": out["cancellation_rate"],
              "disclosure": "An earlier version of this project already evaluated on 2017 arrivals. This is a re-isolated holdout."}
     LOCK.write_text(json.dumps(lock, indent=2) + "\n")
