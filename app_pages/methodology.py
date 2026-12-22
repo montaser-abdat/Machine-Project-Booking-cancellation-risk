@@ -29,7 +29,8 @@ table(pd.DataFrame([
     ["Final test", "January to August 2017", "One evaluation of the frozen model"]], columns=["Period", "Arrivals", "Purpose"]))
 share = timing["validation_rows_created_after_cutoff"] / timing["validation_rows"]
 st.write(f"Periods are defined by **arrival date**, not by booking date. Only {percent(share)} of validation bookings were created after the training period ended. "
-         "A live system could not have scored the others on the day they were made, so results for the later bookings are reported separately.")
+         "The model did not exist when the others were made, and many of them had already been cancelled. **Models are therefore compared only on the later-created bookings**, "
+         "whose longest lead time is " + f"{frozen['longest_validated_lead_time']} days.")
 
 st.header("Model and decision rule")
 table(pd.DataFrame([
@@ -49,7 +50,9 @@ st.markdown(
     "- **Age.** The data ends in 2017. Booking channels, prices and travel habits have changed, and nothing here reflects later events.\n"
     "- **Previous exposure.** An earlier version of this project already evaluated on the 2017 bookings. Nothing from it was reused, but the final test is a re-isolated holdout, not a never-seen one. "
     "A strictly independent test needs data from another hotel.\n"
-    "- **Group blocks.** Many rows are identical rooms of one group. They dominate the measured saving.\n"
-    "- **Low recall.** Most cancellations are not flagged, because unnecessary flags are assumed to be expensive.\n"
+    "- **Little cost saving.** Under the assumed costs the model is not meaningfully cheaper than never flagging. Its value is the ranking of bookings by risk.\n"
+    "- **Long lead times.** Bookings made further ahead than the validated range get an extra warning, because their scores were not checked.\n"
+    "- **Group blocks.** Many rows are identical rooms of one group, so rows are not independent.\n"
+    "- **Low recall.** Almost all cancellations are not flagged, because unnecessary flags are assumed to be expensive.\n"
     "- **Association, not cause.** The model finds patterns. It does not explain why a guest cancels.\n"
     "- **Human decision.** Staff stay responsible. The system never cancels, charges or overbooks.")

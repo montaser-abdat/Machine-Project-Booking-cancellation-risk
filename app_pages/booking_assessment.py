@@ -10,8 +10,6 @@ NAMES = {
     "City Hotel": "City hotel", "Resort Hotel": "Resort hotel",
     "Online TA": "Online travel agency", "Offline TA/TO": "Offline agent or tour operator", "Groups": "Group booking",
     "Direct": "Direct with the hotel", "Corporate": "Corporate", "Complementary": "Complimentary stay", "Aviation": "Airline",
-    "Transient": "Individual booking", "Transient-Party": "Individual, linked to other bookings",
-    "Contract": "Contract or allotment", "Group": "Group",
     "BB": "Bed and breakfast", "HB": "Half board", "FB": "Full board", "SC": "No meal package",
     "TA/TO": "Agent or tour operator", "GDS": "Global distribution system",
 }
@@ -25,7 +23,7 @@ BLANK = {
     "hotel": defaults["hotel"], "booked_on": START, "arrival": START + timedelta(days=defaults["lead_time"]),
     "departure": START + timedelta(days=defaults["lead_time"] + defaults["stays_in_weekend_nights"] + defaults["stays_in_week_nights"]),
     "adults": defaults["adults"], "children": defaults["children"], "babies": defaults["babies"],
-    "market_segment": defaults["market_segment"], "customer_type": defaults["customer_type"],
+    "market_segment": defaults["market_segment"],
     "reserved_room_type": defaults["reserved_room_type"], "is_repeated_guest": bool(defaults["is_repeated_guest"]),
     "meal": defaults["meal"], "distribution_channel": defaults["distribution_channel"],
     "booked_via_agent": bool(defaults["booked_via_agent"]), "booked_by_company": bool(defaults["booked_by_company"]),
@@ -87,15 +85,13 @@ with st.container(border=True):
     d.selectbox("Returning guest", [False, True], key="in_is_repeated_guest", format_func=lambda v: "Yes" if v else "No")
     a, b = st.columns(2)
     choice(a, "market_segment", "How did the booking reach the hotel?", help="The commercial segment recorded with the reservation.")
-    choice(b, "customer_type", "Customer type", help="Linked: the booking belongs to a party with other individual bookings.")
+    b.selectbox("Booked through a travel agent", [False, True], key="in_booked_via_agent", format_func=lambda v: "Yes" if v else "No")
     with st.expander("Optional details"):
         a, b, c = st.columns(3)
         a.number_input("Babies", 0, 10, key="in_babies", step=1)
         choice(b, "meal", "Meal plan", optional=True)
         choice(c, "distribution_channel", "Booking channel", optional=True)
-        a, b, _ = st.columns(3)
-        a.checkbox("Booked through a travel agent", key="in_booked_via_agent")
-        b.checkbox("Booked or paid by a company", key="in_booked_by_company")
+        st.checkbox("Booked or paid by a company", key="in_booked_by_company")
 
     lead = (value("arrival") - value("booked_on")).days
     weekend, week = split_nights(value("arrival"), value("departure"))
@@ -145,7 +141,7 @@ else:
 st.subheader("Result")
 st.html(f'<div class="verdict {style}"><h3>{title}</h3><p>{advice}</p></div>')
 for warning in answer["warnings"]:
-    st.warning(warning + " Treat the result with extra caution.", icon=":material/warning:")
+    st.warning(warning, icon=":material/warning:")
 
 a, b, c = st.columns(3)
 a.metric("Model risk score", f"{answer['score']:.2f}", help=f"Review is recommended from {threshold:.2f}. Validation bookings scored between "
@@ -174,7 +170,7 @@ segments = "".join(f'<div class="seg" style="flex:1;background:{shades[round(9 *
                    f'title="Score {g["score_low"]:.2f} to {g["score_high"]:.2f}: {g["observed_rate"]:.0%} cancelled"></div>' for g in groups)
 place, limit = position(answer["score"]), position(threshold)
 st.html(f'<div class="scale" role="img" aria-label="Score {answer["score"]:.2f}, review threshold {threshold:.2f}">{segments}'
-        f'<div class="tick" style="left:{limit:.2f}%"></div><div class="label below" style="left:{limit:.2f}%">Review from {threshold:.2f}</div>'
+        f'<div class="tick" style="left:{limit:.2f}%"></div><div class="label below" style="left:{min(limit, 88):.2f}%">Review from {threshold:.2f}</div>'
         f'<div class="label below" style="left:0;transform:none">Lowest scores</div>'
         f'<div class="mark" style="left:{place:.2f}%"></div><div class="label above" style="left:{min(max(place, 7), 93):.2f}%">This booking {answer["score"]:.2f}</div></div>')
 if group:
@@ -190,14 +186,14 @@ view = similar.assign(
     Nights=(similar["stays_in_weekend_nights"] + similar["stays_in_week_nights"]).astype(int),
     Guests=(similar["adults"] + similar["children"].fillna(0) + similar["babies"]).astype(int),
     Segment=similar["market_segment"].map(lambda v: NAMES.get(v, v)), Hotel=similar["hotel"].map(NAMES),
-    Customer=similar["customer_type"].map(NAMES))
+    Room=similar["reserved_room_type"])
 view = view.rename(columns={"bookings": "Identical bookings", "arrival_date_month": "Month", "lead_time": "Lead time", "distance": "Distance"})
-table(view[["Outcome", "Identical bookings", "Hotel", "Month", "Lead time", "Nights", "Guests", "Segment", "Customer", "Distance"]],
+table(view[["Outcome", "Identical bookings", "Hotel", "Month", "Lead time", "Nights", "Guests", "Segment", "Room", "Distance"]],
       {"Distance": "{:.2f}"})
 st.caption("Anonymous training bookings from July 2015 to June 2016. A smaller distance means more alike. They give context and are not the reason "
            "for the model's result.")
 with st.expander("What this result can and cannot tell you"):
-    st.markdown(f"- The threshold was chosen so that an unnecessary flag counts twice as much as a missed cancellation, so **many real cancellations are not flagged**.\n"
+    st.markdown(f"- An unnecessary flag counts twice as much as a missed cancellation, so a review is recommended only in rare, very clear cases. **Most real cancellations are not flagged.** The historical rate is the more useful number for everyday bookings.\n"
                 "- The model learned from two Portuguese hotels in 2015 and 2016. Guest behaviour and booking channels have changed since then.\n"
                 "- It does not know prices, deposits or special requests, because their values in the data can depend on the outcome.\n"
                 "- Do not cancel, charge or overbook because of this result alone.")

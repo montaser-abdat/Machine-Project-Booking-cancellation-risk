@@ -4,6 +4,7 @@ Full instructions: `docs/PROJECT_INSTRUCTIONS.md`. Decisions: `docs/METHODOLOGY_
 
 - Target `is_canceled`, 1 = cancelled. Cost = FN + 2 x FP. Accuracy never selects a model.
 - Splits are by **arrival date**: train Jul 2015 - Jun 2016, validation Jul - Dec 2016, test Jan - Aug 2017.
+- Models are compared on `prospective_split()`: validation bookings created after 30 June 2016. Never report results on all validation arrivals as the headline.
 - Development code may only call `load_development()` / `development_split()`.
   `load_sealed_test()` belongs to `src/final_evaluation.py`, which runs once and writes a lock. Never delete the lock.
 - Only `config.FEATURES` may enter a model. Reasons for every excluded column are in `DATA_DICTIONARY.md`.

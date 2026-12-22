@@ -37,10 +37,10 @@ Kaggle as "Hotel booking demand". `scripts/setup_data.py` accepts only the file 
 |---|---|
 | Task | Binary classification, 1 = cancelled |
 | Cost | Total cost = missed cancellations + 2 x unnecessary flags (illustrative) |
-| Split | By arrival date: train Jul 2015 - Jun 2016, validation Jul - Dec 2016, final test Jan - Aug 2017 |
-| Inputs | 16 features that belong to the booking request. 15 raw columns excluded, mainly because of leakage |
+| Split | By arrival date: train Jul 2015 - Jun 2016, validation Jul - Dec 2016, final test Jan - Aug 2017. Models are compared on validation bookings created after the training period |
+| Inputs | 15 features that belong to the booking request. 16 raw columns excluded, mainly because of leakage |
 | Models | Logistic Regression, Decision Tree, Random Forest, KNN written in NumPy, SVM, plus dummy policies |
-| Selection | Lowest validation cost, with a tie rule written in advance |
+| Selection | Lowest validation cost. Ties within 1% are decided by cross-validated ranking quality |
 
 Results are in `reports/BookingGuard_Report.pdf` and on the *Model Evaluation* page of the app.
 
@@ -48,7 +48,7 @@ Results are in `reports/BookingGuard_Report.pdf` and on the *Model Evaluation* p
 
 | Path | Content |
 |---|---|
-| `app.py`, `pages/` | Streamlit application |
+| `app.py`, `app_pages/` | Streamlit application |
 | `src/` | Data loading, cleaning, split, pipelines, metrics, tuning, selection, freezing, final evaluation, prediction |
 | `src/models/knn_scratch.py` | KNN from scratch |
 | `experiments/` | Five controlled experiments, KNN verification, interpretation |
@@ -67,7 +67,8 @@ Results are in `reports/BookingGuard_Report.pdf` and on the *Model Evaluation* p
 
 - The data describes two Portuguese hotels in 2015-2017.
 - The 2017 period was already evaluated in an earlier version of this project, so it is a re-isolated holdout and not a never-seen test.
-- Most of the measured saving comes from large group blocks. See the report before trusting the headline number.
+- Under the assumed costs no model is meaningfully cheaper than never flagging. The model ranks bookings by risk, and staff should read it that way.
+- An independent audit corrected an earlier, misleading saving of 21.5%. See `docs/ROOT_CAUSE_ANALYSIS.md`.
 - The model score is not a probability.
 
 AI assistance is disclosed in `docs/AI_ASSISTANCE_LOG.md`.

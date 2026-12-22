@@ -10,7 +10,7 @@ st.markdown("##### Find the reservations that deserve a second look before the g
 st.write("Enter a reservation. BookingGuard compares it with past bookings from two hotels in Portugal "
          "and tells you whether an extra check is worthwhile.")
 if st.button("Assess a booking", type="primary", icon=":material/assignment:"):
-    st.switch_page("pages/booking_assessment.py")
+    st.switch_page("app_pages/booking_assessment.py")
 
 left, right = st.columns([3, 2], gap="large")
 with left:
@@ -22,7 +22,7 @@ with left:
         "4. You decide. A useful next step can be a confirmation reminder, a manual review, or asking whether "
         "hotel policy allows a deposit.")
     st.subheader("What you need")
-    st.write("Hotel, booking and stay dates, number of guests, how the booking reached the hotel, customer type and room type. "
+    st.write("Hotel, booking and stay dates, number of guests, how the booking reached the hotel and room type. "
              "It takes about a minute.")
 with right:
     st.subheader("Who it is for")

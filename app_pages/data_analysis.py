@@ -34,6 +34,7 @@ st.write("Lead time has the strongest single relation with cancellation, and it 
 
 st.header("Time")
 figure("eda_time", "The dashed line separates training from validation.")
+st.write(f"Of the validation bookings, {timing['validation_rows_created_after_cutoff']:,} were created after the training period ended. Only these are used to compare models.")
 st.write("Volumes and cancellation rates move from month to month. That is why the models are always tested on later months than the ones they learned from.")
 table(pd.DataFrame([
     ["Training", "July 2015 to June 2016", f"{overview['by_split']['train']['bookings']:,}", percent(overview["by_split"]["train"]["cancellation_rate"])],

@@ -86,5 +86,7 @@ def table(frame: pd.DataFrame, formats: dict | None = None):
     """Read-only table: numbers formatted, None shown as 'not available'."""
     shown = frame.copy()
     for column, pattern in (formats or {}).items():
+        if column not in shown:
+            continue
         shown[column] = [("not available" if pd.isna(v) else pattern.format(v)) for v in shown[column]]
     st.table(shown, hide_index=True, border="horizontal")

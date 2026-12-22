@@ -8,7 +8,7 @@
 | 3 | Five classifiers and NumPy KNN | `src/model_specs.py`, `src/models/knn_scratch.py` | KNN agrees with scikit-learn |
 | 4 | Tuning, five experiments, selection, error analysis | `src/tuning.py`, `src/select_model.py`, `experiments/` | Results saved for every experiment |
 | 5 | Freeze, student confirmation, one final evaluation | `src/freeze.py`, `src/final_evaluation.py` | Lock file exists, no retuning |
-| 6 | Streamlit application | `app.py`, `pages/`, `src/prediction.py` | Automated and visual tests |
+| 6 | Streamlit application | `app.py`, `app_pages/`, `src/prediction.py` | Automated and visual tests |
 | 7 | Report, README, defense guide, audit | `reports/`, `docs/` | Numbers match result files |
 
 ## Techniques taught in the course and where they are used
