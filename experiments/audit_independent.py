@@ -137,6 +137,21 @@ def block_customer_type(dev) -> pd.DataFrame:
     return block.groupby("outcome").agg(blocks=("rows", "size"), rows=("rows", "sum"), recorded_transient=("transient", "mean"), recorded_transient_party=("transient_party", "mean")).reset_index()
 
 
+def value_by_cancellation_time(dev) -> pd.DataFrame:
+    """If a value is fixed at the request, it cannot depend on how close to arrival the booking was cancelled.
+    If it is updated as arrival approaches, late cancellations look like kept bookings and early ones do not."""
+    size = dev.groupby(BLOCK).row_id.transform("size")
+    groups = {"customer_type = Transient-Party, blocks of 10+": (dev.customer_type == "Transient-Party", size >= 10),
+              "customer_type = Transient-Party, single bookings": (dev.customer_type == "Transient-Party", size == 1),
+              "total_of_special_requests > 0": (dev.total_of_special_requests > 0, size > 0), "country is not PRT": (dev.country != "PRT", size > 0),
+              "adults is not 2": (dev.adults != 2, size > 0)}
+    before = pd.cut((dev.arrival - dev.outcome_date).dt.days, [-1, 7, 30, 60, 120, 240, 800], labels=["0-7", "8-30", "31-60", "61-120", "121-240", "over 240"])
+    cancelled = dev.reservation_status == "Canceled"
+    return pd.DataFrame([{"value": name, "kept bookings": value[scope & (dev.is_canceled == 0)].mean(),
+                          **{f"cancelled {k} days before": v for k, v in value[scope & cancelled].groupby(before[scope & cancelled], observed=False).mean().items()}}
+                         for name, (value, scope) in groups.items()])
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     dev, stages = load()
@@ -145,7 +160,8 @@ def main():
     assert (valid.actual == valid.is_canceled).all() and len(valid) == (dev.arrival > CUTOFF).sum()       # X, y and scores are aligned
     flag = (valid[choice["selected_model"]] >= choice["threshold"]).to_numpy()
     results = {"original_cleaning_stages": stages, "original_metric_recheck": recheck_metrics(valid, table), "original_threshold_recheck": recheck_thresholds(valid, table),
-               "original_cohorts": cohort_table(valid, flag), "duplicate_audit": duplicate_table(dev), "outcome_dependence": outcome_dependence(dev), "block_customer_type": block_customer_type(dev)}
+               "original_cohorts": cohort_table(valid, flag), "duplicate_audit": duplicate_table(dev), "outcome_dependence": outcome_dependence(dev), "block_customer_type": block_customer_type(dev),
+               "value_by_cancellation_time": value_by_cancellation_time(dev)}
     for name, frame in results.items():
         frame.to_csv(OUT / f"{name}.csv", index=False)
         print(f"\n== {name}\n{frame.round(4).to_string(index=False)}")
