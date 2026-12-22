@@ -1,0 +1,40 @@
+[server]
+enableStaticServing = true
+
+[client]
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1f5e63"
+backgroundColor = "#faf8f4"
+secondaryBackgroundColor = "#f0ede5"
+textColor = "#1d2b36"
+borderColor = "#d9d4c8"
+showWidgetBorder = true
+baseRadius = "4px"
+blueColor = "#1f5e63"
+blueBackgroundColor = "#e6efef"
+blueTextColor = "#184b4f"
+yellowBackgroundColor = "#fbf3e0"
+yellowTextColor = "#63460b"
+font = "'Libre Franklin', sans-serif"
+headingFont = "'Libre Franklin', sans-serif"
+headingFontWeights = [650, 650, 600]
+headingFontSizes = ["2rem", "1.35rem", "1.1rem"]
+
+[[theme.fontFaces]]
+family = "Libre Franklin"
+url = "app/static/libre-franklin-latin-wght-normal.woff2"
+weight = "100 900"
+style = "normal"
+
+[theme.sidebar]
+backgroundColor = "#14344a"
+secondaryBackgroundColor = "#1f4a66"
+textColor = "#eef2f3"
+primaryColor = "#e8c98a"
+borderColor = "#2b5570"
