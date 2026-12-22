@@ -1,0 +1,6 @@
+# Same bytes on every system: the frozen fingerprints depend on it.
+* text=auto eol=lf
+*.joblib binary
+*.gz binary
+*.png binary
+*.woff2 binary
