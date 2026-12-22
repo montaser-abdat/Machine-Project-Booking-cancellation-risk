@@ -3,12 +3,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from experiments.common import best_params, chosen_threshold, load_candidate, load_xy, save_table, selection
+from experiments.common import best_params, chosen_threshold, fast_scorer, load_candidate, load_xy, save_table, selection
 from src import config
 from src.metrics import all_metrics, best_threshold
 from src.model_specs import DT, LR, NEEDS_SCALING, RF, make_model
 from src.plotting import MODEL_COLORS, MUTED, save
-from src.preprocessing import build_pipeline, risk_scores
+from src.preprocessing import build_pipeline
 from src.tracking import log_run
 
 SEEDS = range(config.SEED, config.SEED + 5)
@@ -57,10 +57,10 @@ def scenarios(spread):
 def perturbation_tests(models, Xv, yv, spread):
     rows = []
     for scenario, kind, level, change in scenarios(spread):
-        for name, pipe in models.items():
+        for name, score in models.items():
             repeats = []
-            for seed in SEEDS if level not in (0.0, 1.01) else [config.SEED]:
-                scores = risk_scores(pipe, change(Xv, np.random.default_rng(seed)))
+            for seed in SEEDS if 0 < level < 1 or "Noise" in scenario else [config.SEED]:
+                scores = score(change(Xv, np.random.default_rng(seed)))
                 repeats.append(all_metrics(yv, scores >= chosen_threshold(name), scores))
             table = pd.DataFrame(repeats)
             rows.append({"scenario": scenario, "kind": kind, "level": level, "model": name, "repeats": len(table),
@@ -79,10 +79,11 @@ def hotel_shift(name, X, y, Xv, yv):
         known = (X["hotel"] == source).to_numpy()
         pipe = build_pipeline(make_model(name, **best_params()[name]), NEEDS_SCALING[name]).fit(X[known], y[known])
         home = (Xv["hotel"] == source).to_numpy()
-        home_scores = risk_scores(pipe, Xv[home])
+        score = fast_scorer(pipe)
+        home_scores = score(Xv[home])
         threshold = best_threshold(yv[home], home_scores)["threshold"]
         for target, mask in ((source, home), ({"City Hotel": "Resort Hotel", "Resort Hotel": "City Hotel"}[source], ~home)):
-            scores = risk_scores(pipe, Xv[mask])
+            scores = score(Xv[mask])
             metrics = all_metrics(yv[mask], scores >= threshold, scores)
             rows.append({"trained_on": source, "used_on": target, "bookings": int(mask.sum()), **metrics,
                          "never_flag_cost_per_1000": 1000 * yv[mask].mean()})
@@ -91,10 +92,10 @@ def hotel_shift(name, X, y, Xv, yv):
     return save_table(rows, "exp5_hotel_shift")
 
 
-def hotel_mix(name, pipe, Xv, yv):
+def hotel_mix(name, score, Xv, yv):
     """Change only the share of City Hotel bookings by resampling validation copies."""
     city, resort = np.flatnonzero(Xv["hotel"] == "City Hotel"), np.flatnonzero(Xv["hotel"] == "Resort Hotel")
-    scores, threshold, rows = risk_scores(pipe, Xv), chosen_threshold(name), []
+    scores, threshold, rows = score(Xv), chosen_threshold(name), []
     for share in (0, .25, .5, .75, 1):
         costs = []
         for seed in SEEDS:
@@ -111,7 +112,7 @@ def main():
     before = Xv.copy()
     selected = selection()["selected_model"]
     names = list(dict.fromkeys([selected, LR, DT, RF]))[:4]
-    models = {n: load_candidate(n) for n in names}
+    models = {n: fast_scorer(load_candidate(n)) for n in names}
     table = perturbation_tests(models, Xv, yv, X[CONTINUOUS].std())
     print(table[table.model == selected].round(3).to_string())
     print(hotel_shift(selected, X, y, Xv, yv).round(3).to_string())

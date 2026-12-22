@@ -5,30 +5,30 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from experiments.common import chosen_threshold, load_candidate, save_table, selection
+from experiments.common import chosen_threshold, fast_scorer, load_candidate, save_table, selection
 from src import config
 from src.data_cleaning import features_and_target
 from src.eda import LEAD_BINS, LEAD_LABELS
 from src.metrics import all_metrics
 from src.plotting import CANCELLED, INK, KEPT, MUTED, save
-from src.preprocessing import risk_scores
 from src.splitting import development_split
 from src.tracking import log_run
 
-REPEATS = 10
+REPEATS = 5
 SMALL_GROUP = 300
 
 
-def permutation_importance(pipe, threshold, X, y) -> pd.DataFrame:
+def permutation_importance(score, threshold, X, y) -> pd.DataFrame:
     """Shuffle one ORIGINAL input at a time, so one-hot columns stay together and names stay readable."""
-    base = all_metrics(y, risk_scores(pipe, X) >= threshold, risk_scores(pipe, X))
+    base = score(X)
+    base = all_metrics(y, base >= threshold, base)
     rng, rows = np.random.default_rng(config.SEED), []
     for feature in config.FEATURES:
         cost, auc = [], []
         for _ in range(REPEATS):
             shuffled = X.copy()
             shuffled[feature] = rng.permutation(X[feature].to_numpy())
-            scores = risk_scores(pipe, shuffled)
+            scores = score(shuffled)
             m = all_metrics(y, scores >= threshold, scores)
             cost.append(m["cost_per_1000"] - base["cost_per_1000"]); auc.append(base["roc_auc"] - m["roc_auc"])
         rows.append({"feature": feature, "cost_increase_per_1000": np.mean(cost), "cost_increase_std": np.std(cost, ddof=1),
@@ -65,6 +65,15 @@ def example_cases(frame, threshold) -> pd.DataFrame:
     return save_table(pd.DataFrame(picks)[columns], "error_examples")
 
 
+def flagged_blocks(valid, flagged) -> dict:
+    """How many different reservations are behind the flags? Identical raw rows count as one block."""
+    raw = [c for c in valid.columns if c not in ("row_id", "split")]
+    part = valid.assign(right=(flagged == valid[config.TARGET]).to_numpy())[flagged == 1]
+    blocks = part.groupby(raw, dropna=False).agg(rows=("right", "size"), right=("right", "first"))
+    return {"flagged_rows": int(flagged.sum()), "distinct_blocks": len(blocks), "correct_blocks": int(blocks["right"].sum()),
+            "largest_block": int(blocks["rows"].max()), "rows_in_blocks_of_10_or_more": int(blocks.loc[blocks["rows"] >= 10, "rows"].sum())}
+
+
 def error_profile(frame, threshold) -> dict:
     kinds = np.select([(frame.actual == 1) & (frame.flagged == 1), (frame.actual == 0) & (frame.flagged == 1),
                        (frame.actual == 1)], ["true_positive", "false_positive", "false_negative"], "true_negative")
@@ -76,29 +85,30 @@ def error_profile(frame, threshold) -> dict:
                          "share_city_hotel": float((part.hotel == "City Hotel").mean())}
     near = frame[(frame.score - threshold).abs() <= .05]
     profile["near_threshold_0.05"] = {"bookings": len(near), "cancellation_rate": float(near.actual.mean())}
-    (config.RESULTS / "error_profile.json").write_text(json.dumps(profile, indent=2) + "\n")
     return profile
 
 
 def main():
     name = selection()["selected_model"]
-    pipe, threshold = load_candidate(name), chosen_threshold(name)
+    score, threshold = fast_scorer(load_candidate(name)), chosen_threshold(name)
     _, valid = development_split()
     X, y = features_and_target(valid)
-    importance = permutation_importance(pipe, threshold, X, y)
+    importance = permutation_importance(score, threshold, X, y)
     log_run("INTERPRET-permutation", name, evaluated_on="validation", hyperparameters={"repeats": REPEATS},
             metrics=dict(zip(importance.feature, importance.cost_increase_per_1000)), interpretation="Association, not causation")
-    scores = risk_scores(pipe, X)
+    scores = score(X)
     frame = X.assign(actual=y, score=scores, flagged=(scores >= threshold).astype(int))
     groups = subgroup_errors(frame)
     print(importance.round(4).to_string(), "\n", groups.round(3).to_string())
-    print(example_cases(frame, threshold).T.to_string(), "\n", json.dumps(error_profile(frame, threshold), indent=1))
+    profile = error_profile(frame, threshold) | {"flagged_blocks": flagged_blocks(valid, frame["flagged"].to_numpy())}
+    (config.RESULTS / "error_profile.json").write_text(json.dumps(profile, indent=2) + "\n")
+    print(example_cases(frame, threshold).T.to_string(), "\n", json.dumps(profile, indent=1))
 
     fig, ax = plt.subplots(figsize=(6.8, 4))
     ax.barh([f.replace("stays_in_", "").replace("_", " ") for f in importance["feature"]], importance["cost_increase_per_1000"],
             xerr=importance["cost_increase_std"], color=KEPT, height=.6, error_kw=dict(ecolor=MUTED, lw=1.2))
     ax.axvline(0, color=INK, linewidth=.8); ax.invert_yaxis(); ax.grid(axis="y", visible=False)
-    ax.set(title="Cost added when one input is shuffled", xlabel="Extra cost per 1,000 validation bookings (mean of 10 shuffles)")
+    ax.set(title="Cost added when one input is shuffled", xlabel="Extra cost per 1,000 validation bookings (mean of 5 shuffles)")
     save(fig, "permutation_importance")
 
     part = groups[groups.grouped_by.isin(["hotel", "market_segment"]) & ~groups.small_group]

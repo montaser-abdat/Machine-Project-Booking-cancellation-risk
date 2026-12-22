@@ -1,0 +1,6 @@
+case,actual,flagged,score,hotel,lead_time,arrival_date_month,stays_in_weekend_nights,stays_in_week_nights,adults,market_segment,customer_type
+Correct flag (true positive),1,1,3.5034656481832354,City Hotel,226,August,1,1,2,Groups,Transient
+Unnecessary flag (false positive),0,1,2.498151949112771,City Hotel,255,December,0,3,2,Offline TA/TO,Transient
+Missed cancellation (false negative),1,0,-0.7262304188521349,City Hotel,131,October,1,0,1,Online TA,Transient
+Correctly not flagged (true negative),0,0,-0.9394893689915571,Resort Hotel,82,November,0,2,2,Online TA,Transient
+Closest to the threshold,1,1,1.9246493071333781,Resort Hotel,201,November,2,1,2,Groups,Transient
