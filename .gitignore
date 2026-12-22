@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+*.pyc
+*.tmp
+.env
+.env.*
+.streamlit/secrets.toml
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+# The dataset is downloaded from its public source (see README), not redistributed here.
+data/raw/
+# Large files that the scripts regenerate.
+artifacts/candidates/
+artifacts/training_reference.joblib
