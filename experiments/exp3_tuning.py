@@ -60,11 +60,12 @@ def main():
         ax.axvline(part.loc[part["cv_auc"].idxmax(), "value"], color=MUTED, linestyle=(0, (6, 4)), linewidth=1.3)
         if name in (KNN, LR):
             ax.set_xscale("log")
+            ax.minorticks_off()
         if name == KNN:
-            ax.invert_xaxis()
+            ax.invert_xaxis(); ax.set_xticks([1, 5, 15, 51, 201, 801], ["1", "5", "15", "51", "201", "801"])
         note = {KNN: "K (small K = complex)", LR: "C (large C = weak regularisation)"}.get(name, parameter + " (deeper = complex)")
         ax.set(title=name, xlabel=note, ylabel="ROC-AUC")
-    axes[0, 0].legend(loc="upper left")
+    axes[1, 1].legend(loc="lower right")
     save(fig, "exp3_curves")
 
     # Default vs tuned on validation, each at its own cost-optimal threshold.

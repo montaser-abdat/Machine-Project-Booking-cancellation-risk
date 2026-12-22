@@ -59,3 +59,10 @@ def test_threshold_table_matches_confusion_counts():
     s = np.array([.9, .8, .3, .7, .2, .1, .1, .1])
     row = threshold_table(Y, s).query("threshold == 0.7").iloc[0]
     assert (row.tp, row.fp, row.fn, row.tn) == (2, 1, 1, 4)
+
+
+def test_threshold_sits_between_scores_so_rounding_noise_cannot_flip_a_decision():
+    y, s = np.array([1, 1, 0, 0]), np.array([.9, .7, .3, .1])
+    chosen = best_threshold(y, s)["threshold"]
+    assert chosen == pytest.approx(.5)
+    assert ((s - 1e-9 >= chosen) == (s >= chosen)).all()

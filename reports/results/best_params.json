@@ -1,0 +1,27 @@
+{
+  "Decision Tree": {
+    "max_depth": 14,
+    "min_samples_leaf": 20,
+    "min_samples_split": 500
+  },
+  "KNN (NumPy)": {
+    "k": 51,
+    "weights": "distance"
+  },
+  "Logistic Regression": {
+    "C": 0.1,
+    "l1_ratio": 0,
+    "class_weight": null
+  },
+  "Random Forest": {
+    "max_depth": 10,
+    "min_samples_leaf": 5,
+    "max_features": "sqrt",
+    "n_estimators": 100
+  },
+  "SVM (RBF)": {
+    "C": 10,
+    "gamma": 0.01,
+    "kernel": "rbf"
+  }
+}

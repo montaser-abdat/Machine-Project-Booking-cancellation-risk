@@ -1,0 +1,7 @@
+policy,compared_with,cost_difference_per_1000,ci_low,ci_high
+Dummy: never flag,Dummy: never flag,0.0,0.0,0.0
+Logistic Regression,Dummy: never flag,-68.68597788481107,-89.88101710870683,-49.126597395241255
+Decision Tree,Dummy: never flag,-47.65619700156027,-70.63333285186512,-23.845701166778685
+Random Forest,Dummy: never flag,-74.52004612984194,-96.61081863507543,-52.44990949255909
+KNN (NumPy),Dummy: never flag,-38.12495760124822,-60.04111711252453,-15.094070440041156
+SVM (RBF),Dummy: never flag,-79.47222033783325,-100.8073153457533,-58.61956269072452

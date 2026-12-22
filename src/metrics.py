@@ -64,7 +64,13 @@ def threshold_table(y_true, scores) -> pd.DataFrame:
 
 
 def best_threshold(y_true, scores) -> dict:
-    """Cheapest threshold. A cost tie goes to the higher threshold, which flags fewer guests."""
-    row = threshold_table(y_true, scores).sort_values(
-        ["total_cost", "threshold"], ascending=[True, False], kind="stable").iloc[0]
-    return {"threshold": float(row["threshold"]), "total_cost": int(row["total_cost"])}
+    """Cheapest threshold. A cost tie goes to the higher threshold, which flags fewer guests.
+
+    The value is placed halfway to the next lower score. Decisions on these scores are unchanged, and
+    tiny floating-point differences between computers cannot flip a block of identical bookings."""
+    table = threshold_table(y_true, scores)
+    position = int(table["total_cost"].to_numpy().argmin())      # rows run from high to low threshold
+    threshold = float(table["threshold"].iloc[position])
+    if np.isfinite(threshold) and position + 1 < len(table):
+        threshold = (threshold + float(table["threshold"].iloc[position + 1])) / 2
+    return {"threshold": threshold, "total_cost": int(table["total_cost"].iloc[position])}
