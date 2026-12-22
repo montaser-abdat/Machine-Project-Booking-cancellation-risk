@@ -1,0 +1,29 @@
+{
+  "split_id": "arrival-date-v1",
+  "dataset_sha256": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+  "rule": "train <= 2016-06-30 < validation <= 2016-12-31 < test <= 2017-08-31 (arrival date)",
+  "duplicate_policy": "identical rows are kept (no booking identifier exists)",
+  "splits": {
+    "train": {
+      "raw_rows": 49157,
+      "first_arrival": "2015-07-01",
+      "last_arrival": "2016-06-30",
+      "raw_row_id_sha256": "97d8ea9ac345fe60a13b78f6c936955314ba279e5611fc81298927e012930bf5",
+      "rows": 49108
+    },
+    "validation": {
+      "raw_rows": 29546,
+      "first_arrival": "2016-07-01",
+      "last_arrival": "2016-12-31",
+      "raw_row_id_sha256": "1181c460c8b25d63316626c39e6de6641ae03031fda6a437d208ded251800041",
+      "rows": 29482
+    },
+    "test": {
+      "raw_rows": 40687,
+      "first_arrival": "2017-01-01",
+      "last_arrival": "2017-08-31",
+      "raw_row_id_sha256": "cba929b8ce22d1bd93ea144753bb301b913bf1092406b6f4f7841f244016e580"
+    }
+  },
+  "note": "Only structural facts are stored for the test split. Its target is not inspected here."
+}
