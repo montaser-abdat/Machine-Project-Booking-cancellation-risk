@@ -14,6 +14,7 @@ It recommends a review. It never cancels a booking, charges a deposit or authori
 
 Requires Python 3.13.
 
+
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
