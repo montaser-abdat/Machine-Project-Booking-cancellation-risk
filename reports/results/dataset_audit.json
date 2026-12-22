@@ -6,13 +6,13 @@
     "share_of_all_rows_in_groups_or_offline_agents": 0.4130592226471672,
     "largest_identical_block": 180,
     "rows_after_cleaning": 78590,
-    "feature_and_target_repeats_beyond_first": 31120,
-    "rows_if_repeats_were_dropped": 47470,
+    "feature_and_target_repeats_beyond_first": 31713,
+    "rows_if_repeats_were_dropped": 46877,
     "cancellation_rate_keeping_all": 0.36219620816897824,
-    "cancellation_rate_if_dropped": 0.2766800084263746,
-    "feature_profiles_with_both_outcomes": 1447,
-    "rows_in_profiles_with_both_outcomes": 9424,
-    "validation_rows_with_a_feature_twin_in_training": 1025
+    "cancellation_rate_if_dropped": 0.27934808114853765,
+    "feature_profiles_with_both_outcomes": 1594,
+    "rows_in_profiles_with_both_outcomes": 10298,
+    "validation_rows_with_a_feature_twin_in_training": 1410
   },
   "label_timing": {
     "cancellations_dated_after_arrival": 0,

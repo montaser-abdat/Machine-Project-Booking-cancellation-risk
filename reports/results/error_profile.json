@@ -1,41 +1,41 @@
 {
-  "false_negative": {
-    "bookings": 8389,
-    "median_lead_time": 95.0,
-    "share_groups_segment": 0.06889974967218977,
-    "share_online_ta": 0.7248778161878651,
-    "share_city_hotel": 0.7060436285612111
+  "high_score_cancelled": {
+    "bookings": 647,
+    "median_lead_time": 75.0,
+    "share_groups_segment": 0.18547140649149924,
+    "share_online_ta": 0.7032457496136012,
+    "share_city_hotel": 0.7897990726429676
   },
-  "false_positive": {
-    "bookings": 76,
-    "median_lead_time": 429.0,
-    "share_groups_segment": 0.7105263157894737,
-    "share_online_ta": 0.0,
-    "share_city_hotel": 0.5921052631578947
+  "high_score_kept": {
+    "bookings": 800,
+    "median_lead_time": 74.0,
+    "share_groups_segment": 0.11625,
+    "share_online_ta": 0.60875,
+    "share_city_hotel": 0.69375
   },
-  "true_negative": {
-    "bookings": 18522,
-    "median_lead_time": 56.0,
-    "share_groups_segment": 0.06710938343591405,
-    "share_online_ta": 0.5310981535471332,
-    "share_city_hotel": 0.6405895691609977
+  "low_score_cancelled": {
+    "bookings": 3185,
+    "median_lead_time": 36.0,
+    "share_groups_segment": 0.0684458398744113,
+    "share_online_ta": 0.7108320251177394,
+    "share_city_hotel": 0.7481946624803768
   },
-  "true_positive": {
-    "bookings": 2495,
-    "median_lead_time": 314.0,
-    "share_groups_segment": 0.6777555110220441,
-    "share_online_ta": 0.0036072144288577155,
-    "share_city_hotel": 0.9234468937875752
+  "low_score_kept": {
+    "bookings": 9838,
+    "median_lead_time": 16.0,
+    "share_groups_segment": 0.03588127668225249,
+    "share_online_ta": 0.5526529782476113,
+    "share_city_hotel": 0.6269566985159585
   },
   "near_threshold_0.05": {
-    "bookings": 121,
-    "cancellation_rate": 0.6776859504132231
+    "bookings": 45,
+    "cancellation_rate": 0.6
   },
   "flagged_blocks": {
-    "flagged_rows": 2571,
-    "distinct_blocks": 199,
-    "correct_blocks": 146,
-    "largest_block": 180,
-    "rows_in_blocks_of_10_or_more": 2362
+    "flagged_rows": 8,
+    "distinct_blocks": 8,
+    "correct_blocks": 8,
+    "largest_block": 1,
+    "rows_in_blocks_of_10_or_more": 0
   }
 }

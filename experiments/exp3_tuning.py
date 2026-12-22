@@ -34,7 +34,7 @@ def diagnose(table: pd.DataFrame) -> pd.DataFrame:
 
 def main():
     X, y, _, _ = load_xy()
-    folds = time_folds(development_split()[0]["arrival_date"])
+    folds = time_folds(development_split()[0])
     tables = []
     for name, (parameter, values, fixed) in SWEEPS.items():
         configs = [{parameter: v, **fixed} for v in values]

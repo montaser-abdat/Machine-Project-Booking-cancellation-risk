@@ -1,0 +1,6 @@
+model,threshold_from_training_year,threshold_from_validation,never_flag_cost,cost_with_validation_threshold,cost_with_earlier_threshold,flagged_with_earlier_threshold,precision_with_earlier_threshold
+Logistic Regression,0.5951598009192518,0.5712649611667562,3832,3828,3830,5,0.8
+Decision Tree,0.8209366391184574,inf,3832,3832,3832,0,0.0
+Random Forest,0.5793959328741123,0.6566785129691501,3832,3824,3844,60,0.6
+KNN (NumPy),0.6766880219394305,inf,3832,3832,4354,510,0.3254901960784314
+SVM (RBF),inf,0.12577365841530372,3832,3775,3832,0,0.0

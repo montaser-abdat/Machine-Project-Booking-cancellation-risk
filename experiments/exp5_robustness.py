@@ -44,7 +44,7 @@ def scenarios(spread):
     yield "No change", "reference", 0.0, lambda X, r: X.copy()
     for share in (.05, .10, .20, .40):
         yield "Missing cells in every input", "artificial stress", share, lambda X, r, s=share: with_missing(X, s, r)
-    for column in ("lead_time", "market_segment", "customer_type"):
+    for column in ("lead_time", "market_segment", "hotel"):
         yield f"{column} always missing", "realistic", 1.0, lambda X, r, c=column: with_missing(X, 1.01, r, [c])
     for level in (.1, .25, .5, 1.0):
         yield "Noise in lead time and stay", "realistic" if level < .2 else "artificial stress", level, \
@@ -120,17 +120,17 @@ def main():
     pd.testing.assert_frame_equal(before, Xv)          # the evaluation data itself was never modified
 
     fig, axes = plt.subplots(1, 3, figsize=(9, 3), sharey=True)
-    base = table[table.scenario == "No change"].set_index("model")["cost_per_1000"]
+    base = table[table.scenario == "No change"].set_index("model")["roc_auc"]
     for ax, (scenario, label) in zip(axes, [("Missing cells in every input", "Share of blank cells"),
                                             ("Noise in lead time and stay", "Noise (training std. dev.)"),
                                             ("Unseen market segment", "Share with an unseen segment")]):
         for name in names:
             part = table[(table.scenario == scenario) & (table.model == name)]
-            ax.plot([0, *part["level"]], [base[name], *part["cost_per_1000"]], marker="o", markersize=5,
+            ax.plot([0, *part["level"]], [base[name], *part["roc_auc"]], marker="o", markersize=5,
                     color=MODEL_COLORS[name], label=name)
-        ax.axhline(1000 * yv.mean(), color=MUTED, linestyle=(0, (6, 4)), linewidth=1.3)
+        ax.axhline(.5, color=MUTED, linestyle=(0, (6, 4)), linewidth=1.3)
         ax.set(title=scenario, xlabel=label)
-    axes[0].set_ylabel("Cost per 1,000 (dashed: never flag)"); axes[0].legend(fontsize=8)
+    axes[0].set_ylabel("ROC-AUC (dashed: random)"); axes[0].set_ylim(.48, .74); axes[0].legend(fontsize=8, loc="lower left", bbox_to_anchor=(0, .1))
     save(fig, "exp5_robustness")
 
 

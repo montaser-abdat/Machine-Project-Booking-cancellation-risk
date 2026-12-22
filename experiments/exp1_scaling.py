@@ -5,11 +5,13 @@ import numpy as np
 from experiments.common import load_xy, save_table
 from src import config
 from src.metrics import all_metrics, best_threshold
-from src.model_specs import DT, KNN, SVM, make_model
-from src.plotting import KEPT, MUTED, save
-from src.preprocessing import build_pipeline, build_preprocessor, risk_scores
+from src.model_specs import DT, KNN, REFERENCE_THRESHOLD, SVM, make_model
+from src.plotting import KEPT, save
+from src.models.knn_scratch import KNNScratch
+from src.preprocessing import build_pipeline, build_preprocessor, fast_scorer
 from src.tracking import log_run
-from src.tuning import SVM_TUNING_ROWS, sample_rows
+from src.splitting import development_split, time_folds
+from src.tuning import SVM_TUNING_ROWS, evaluate_config, sample_rows
 
 # The decision tree is a negative control: splits depend on order, so scaling should not change it.
 MODELS = [(KNN, {"k": 5}), (KNN, {"k": 15}), (KNN, {"k": 51}), (SVM, {"C": 1, "gamma": "scale"}),
@@ -34,21 +36,27 @@ def distance_share(X) -> list[dict]:
 def main():
     X, y, Xv, yv = load_xy()
     sample = sample_rows(np.arange(len(X)), SVM_TUNING_ROWS)
+    cv = time_folds(development_split()[0])
     rows = []
     for name, params in MODELS:
         for scaled in (False, True):
             use = sample if name == SVM else np.arange(len(X))      # same rows for both versions
             pipe = build_pipeline(make_model(name, **params), scale=scaled).fit(X.iloc[use], y[use])
-            scores = risk_scores(pipe, Xv)
-            label = pipe.predict(Xv)
-            metrics = all_metrics(yv, label, scores)
+            scores = fast_scorer(pipe)(Xv)
+            metrics = all_metrics(yv, scores > REFERENCE_THRESHOLD[name], scores)
+            folds = evaluate_config(name, params, X, y, cv, scale=scaled)
             row = {"model": name, "setting": " ".join(f"{k}={v}" for k, v in params.items()),
-                   "version": "scaled" if scaled else "raw", "training_rows": len(use), **metrics,
+                   "version": "scaled" if scaled else "raw", "training_rows": len(use),
+                   "cv_roc_auc": np.mean([f["cv_auc"] for f in folds]), **metrics,
                    "min_cost_per_1000": 1000 * best_threshold(yv, scores)["total_cost"] / len(yv)}
             rows.append(row)
             log_run("EXP-1-scaling", name, evaluated_on="validation", hyperparameters=params, metrics=metrics,
                     preprocessing=row["version"], cost_per_1000=row["min_cost_per_1000"])
             print(row["model"], row["setting"], row["version"], round(row["roc_auc"], 4), round(row["min_cost_per_1000"], 1), flush=True)
+    # Explanation check: is the unscaled KNN simply a lead-time model?
+    lead, lead_valid = X[["lead_time"]].to_numpy(float), Xv[["lead_time"]].to_numpy(float)
+    only = KNNScratch(k=51).fit(lead, y).predict_proba(lead_valid)[:, 1]
+    save_table([{"model": "KNN, K=51, lead time only", "roc_auc": all_metrics(yv, only > .5, only)["roc_auc"]}], "exp1_lead_time_only")
     table = save_table(rows, "exp1_scaling")
     share = save_table(distance_share(X), "exp1_distance_share")
     print(share)
@@ -60,9 +68,8 @@ def main():
         part = pivot[pivot.version == version]
         bars = left.bar(np.arange(len(part)) + shift, part["roc_auc"], .34, color=color, label=version)
         for bar, value in zip(bars, part["roc_auc"]):
-            left.text(bar.get_x() + bar.get_width() / 2, value + .008, f"{value:.2f}", ha="center", fontsize=8)
-    left.axhline(.5, color=MUTED, linestyle=(0, (6, 4)), linewidth=1.3)
-    left.set(title="Validation ROC-AUC (dashed: random)", ylim=(0, .9), ylabel="ROC-AUC")
+            left.text(bar.get_x() + bar.get_width() / 2, value + .004, f"{value:.3f}", ha="center", fontsize=7.5)
+    left.set(title="Validation ROC-AUC (0.5 is random)", ylim=(.5, .75), ylabel="ROC-AUC")
     left.set_xticks(range(len(part)), part["name"], fontsize=8.5); left.grid(axis="x", visible=False)
     left.legend(ncol=2, loc="upper left")
     bottom = np.zeros(2)

@@ -1,0 +1,2 @@
+model,roc_auc
+"KNN, K=51, lead time only",0.5962731930398018

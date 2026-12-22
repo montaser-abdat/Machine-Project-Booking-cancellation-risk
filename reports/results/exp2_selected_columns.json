@@ -25,13 +25,13 @@
     "market_segment_Corporate",
     "reserved_room_type_D",
     "market_segment_Online TA",
-    "customer_type_Transient-Party",
-    "customer_type_Transient",
     "arrival_date_month_November",
     "meal_FB",
     "distribution_channel_Corporate",
     "reserved_room_type_E",
-    "adults"
+    "adults",
+    "arrival_date_month_January",
+    "arrival_date_month_July"
   ],
   "Best 30 columns": [
     "lead_time",
@@ -47,8 +47,6 @@
     "market_segment_Corporate",
     "reserved_room_type_D",
     "market_segment_Online TA",
-    "customer_type_Transient-Party",
-    "customer_type_Transient",
     "arrival_date_month_November",
     "meal_FB",
     "distribution_channel_Corporate",
@@ -59,10 +57,12 @@
     "market_segment_Complementary",
     "arrival_date_month_September",
     "arrival_date_month_March",
-    "customer_type_Group",
     "meal_SC",
     "is_repeated_guest",
     "arrival_date_month_August",
-    "reserved_room_type_F"
+    "reserved_room_type_F",
+    "babies",
+    "arrival_date_month_June",
+    "reserved_room_type_C"
   ]
 }
