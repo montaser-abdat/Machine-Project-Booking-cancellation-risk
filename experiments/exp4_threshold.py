@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.ticker import PercentFormatter
-from sklearn.metrics import precision_recall_curve, roc_curve
+from sklearn.metrics import precision_recall_curve, roc_auc_score, roc_curve
 
 from experiments.common import chosen_threshold, save_table, selection
 from src import config
@@ -12,14 +12,14 @@ from src.model_specs import LR, DT, RF, KNN, SVM, REFERENCE_THRESHOLD
 from src.plotting import CANCELLED, INK, KEPT, MODEL_COLORS, MUTED, save
 from src.score_groups import build_score_groups
 from src.select_model import PREDICTIONS
-from src.splitting import development_split
+from src.splitting import development_split, prospective_mask
 from src.tracking import log_run
 
 THEORETICAL = config.COST_FALSE_POSITIVE / (config.COST_FALSE_POSITIVE + config.COST_FALSE_NEGATIVE)
 
 
 def compare_thresholds(name, y, scores) -> pd.DataFrame:
-    options = {"Reference": REFERENCE_THRESHOLD[name], "Cost-optimal (validation)": chosen_threshold(name)}
+    options = {"Reference threshold": REFERENCE_THRESHOLD[name], "Cost-optimal threshold": chosen_threshold(name)}
     if name != SVM:
         options["2/3 (only right if calibrated)"] = THEORETICAL
     rows = [{"policy": f"{name}: {k}", "threshold": t, **all_metrics(y, scores >= t, scores)} for k, t in options.items()]
@@ -49,6 +49,13 @@ def threshold_stability(y, scores, days, repeats=300) -> dict:
             "cost_per_1000_on_left_out_days": np.mean(outside), "optimism_per_1000": np.mean(outside) - np.mean(inside)}
 
 
+def prospective_ranking(y, predictions, valid) -> pd.DataFrame:
+    """ROC-AUC for all validation bookings and for those created after the training period."""
+    recent = prospective_mask(valid, config.TRAIN_END).to_numpy()
+    return pd.DataFrame([{"model": m, "roc_auc_all": roc_auc_score(y, predictions[m]), "bookings_prospective": int(recent.sum()),
+                          "roc_auc_prospective": roc_auc_score(y[recent], predictions[m][recent])} for m in (LR, DT, RF, KNN, SVM)])
+
+
 def plot_threshold(name, y, scores):
     table = threshold_table(y, scores).replace(np.inf, np.nan).dropna(subset=["threshold"])
     chosen, reference = chosen_threshold(name), REFERENCE_THRESHOLD[name]
@@ -56,19 +63,19 @@ def plot_threshold(name, y, scores):
     fig, (left, right) = plt.subplots(1, 2, figsize=(8.8, 3.1))
     left.plot(table["threshold"], table["cost_per_1000"], color=KEPT)
     left.axhline(never, color=MUTED, linestyle=(0, (6, 4)), linewidth=1.3)
-    left.text(table["threshold"].min(), never + 12, f"Never flag: {never:.0f}", fontsize=8.5, color=INK)
-    for t, label in ((reference, "reference"), (chosen, "chosen")):
+    left.text(table["threshold"].max(), never + 12, f"Never flag: {never:.0f}", fontsize=8.5, color=INK, ha="right")
+    for t, label, offset, side in ((reference, "Reference", (10, 8), "left"), (chosen, "Chosen", (0, -36), "center")):
         cost = all_metrics(y, scores >= t)["cost_per_1000"]
         left.plot(t, cost, "o", color=CANCELLED, markersize=8, markeredgecolor="white", markeredgewidth=1.5)
-        left.annotate(f"{label} {t:.2f}\ncost {cost:.0f}", (t, cost), xytext=(0, 14 if label == "reference" else -34),
-                      textcoords="offset points", ha="center", fontsize=8.5)
+        left.annotate(f"{label} {t:.2f}\ncost {cost:.0f}", (t, cost), xytext=offset, textcoords="offset points",
+                      ha=side, fontsize=8.5)
     left.set(title="Decision cost at every threshold", xlabel="Threshold on the model score", ylabel="Cost per 1,000 bookings",
-             ylim=(min(200, table["cost_per_1000"].min() * .75), max(800, never * 1.6)))
+             ylim=(table["cost_per_1000"].min() * .35, never * 2))
     right.plot(table["threshold"], table["precision"], color=KEPT, label="Precision")
     right.plot(table["threshold"], table["recall"], color=CANCELLED, label="Recall")
     right.axvline(chosen, color=MUTED, linestyle=(0, (6, 4)), linewidth=1.3)
     right.set(title="Precision and recall trade-off", xlabel="Threshold on the model score", ylim=(0, 1.02))
-    right.legend(loc="lower left")
+    right.legend(loc="center right")
     save(fig, "exp4_threshold")
 
 
@@ -109,11 +116,10 @@ def plot_groups(groups, base_rate):
     bars = ax.bar(x, groups["observed_rate"], width=.6, color=KEPT)
     for bar, rate in zip(bars, groups["observed_rate"]):
         ax.text(bar.get_x() + bar.get_width() / 2, rate + .015, f"{rate:.0%}", ha="center", fontsize=8.5)
-    ax.plot(x, groups["mean_score"], "o", color=CANCELLED, markersize=7, markeredgecolor="white", label="Mean model score")
     ax.axhline(base_rate, color=MUTED, linestyle=(0, (6, 4)), linewidth=1.3)
-    ax.set_xticks(x, [f"{r.score_low:.2f}-\n{r.score_high:.2f}" for r in groups.itertuples()], fontsize=8)
+    ax.set_xticks(x, [f"{r.score_low:.2f} to\n{r.score_high:.2f}" for r in groups.itertuples()], fontsize=8)
     ax.set(title="Observed cancellation rate by score group (dashed: overall)", xlabel="Model score range", ylim=(0, 1.05))
-    ax.yaxis.set_major_formatter(PercentFormatter(1)); ax.grid(axis="x", visible=False); ax.legend(loc="upper left")
+    ax.yaxis.set_major_formatter(PercentFormatter(1)); ax.grid(axis="x", visible=False)
     save(fig, "exp4_score_groups")
 
 
@@ -123,7 +129,9 @@ def main():
     y, scores = predictions["actual"].to_numpy(), predictions[name].to_numpy()
     table = compare_thresholds(name, y, scores)
     print(table[["policy", "threshold", "precision", "recall", "f1", "tp", "fp", "fn", "tn", "total_cost"]].round(3).to_string())
-    days = development_split()[1]["arrival_date"].to_numpy()
+    valid = development_split()[1]
+    print(save_table(prospective_ranking(y, predictions, valid), "exp4_prospective_ranking").round(3).to_string())
+    days = valid["arrival_date"].to_numpy()
     print(save_table([threshold_stability(y, scores, days)], "exp4_threshold_stability").T)
     groups = pd.DataFrame(build_score_groups(y, scores))
     groups.to_csv(config.RESULTS / "score_groups.csv", index=False)
