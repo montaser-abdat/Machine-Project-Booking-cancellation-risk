@@ -1,0 +1,21 @@
+{
+  "scope": "development data only (arrivals 2015-07-01 to 2016-12-31), after cleaning",
+  "bookings": 78590,
+  "input_features": 16,
+  "numeric_and_binary_features": 9,
+  "categorical_features": 7,
+  "cancelled": 28465,
+  "cancellation_rate": 0.36219620816897824,
+  "median_lead_time_cancelled": 113.0,
+  "median_lead_time_kept": 41.0,
+  "by_split": {
+    "train": {
+      "bookings": 49108,
+      "cancellation_rate": 0.3580068420623931
+    },
+    "validation": {
+      "bookings": 29482,
+      "cancellation_rate": 0.36917441150532526
+    }
+  }
+}
