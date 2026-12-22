@@ -23,6 +23,8 @@ def leakage_evidence(dev: pd.DataFrame) -> pd.DataFrame:
         "assigned_room_type differs from reserved": dev["assigned_room_type"] != dev["reserved_room_type"],
         "booking_changes > 0": dev["booking_changes"] > 0,
         "total_of_special_requests > 0": dev["total_of_special_requests"] > 0,
+        "Groups segment, customer_type Transient": (dev["market_segment"] == "Groups") & (dev["customer_type"] == "Transient"),
+        "Groups segment, customer_type Transient-Party": (dev["market_segment"] == "Groups") & (dev["customer_type"] == "Transient-Party"),
         "country = PRT": dev["country"] == "PRT",
         "country is another country": ~dev["country"].isin(["PRT", "NULL"]),
     }

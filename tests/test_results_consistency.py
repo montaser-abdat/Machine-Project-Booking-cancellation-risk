@@ -14,6 +14,7 @@ FINAL = config.FINAL_TEST_DIR / "results.csv"
 def test_validation_table_matches_saved_scores():
     scores = pd.read_csv(config.RESULTS / "validation_predictions.csv.gz")
     table = pd.read_csv(config.RESULTS / "validation_comparison.csv").query("setting == 'tuned'")
+    scores = scores[scores["primary"]]          # the table describes the prospective cohort
     assert len(table) == 10
     for row in table.itertuples():
         again = all_metrics(scores["actual"], scores[row.model] >= row.threshold, scores[row.model])
@@ -34,6 +35,7 @@ def test_final_table_matches_saved_predictions_and_frozen_threshold():
     saved = pd.read_csv(config.FINAL_TEST_DIR / "predictions.csv.gz")
     row = pd.read_csv(FINAL).iloc[0]
     assert ((saved["score"] >= frozen["threshold"]).astype(int) == saved["flagged"]).all()
+    saved = saved[saved["primary"]]
     again = all_metrics(saved["actual"], saved["flagged"], saved["score"])
     assert (again["tp"], again["fp"], again["fn"], again["tn"]) == (row.tp, row.fp, row.fn, row.tn)
     lock = json.loads((config.FINAL_TEST_DIR / "EVALUATION_LOCK.json").read_text())

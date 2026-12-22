@@ -5,17 +5,18 @@ from itertools import product
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import roc_auc_score
+from sklearn.metrics import average_precision_score, roc_auc_score
 
 from src import config
 from src.data_cleaning import features_and_target
 from src.metrics import best_threshold
 from src.model_specs import GRIDS, KNN, NEEDS_SCALING, SVM, make_model
-from src.preprocessing import build_pipeline, build_preprocessor, risk_scores
+from src.preprocessing import build_pipeline, build_preprocessor, fast_scorer
 from src.splitting import development_split, time_folds
 from src.tracking import log_run
 
 SVM_TUNING_ROWS = 10_000      # decision D6: kernel SVM is searched on a sample of each training fold
+RANK_BY = "cv_ap_mean"        # decision D13: threshold-free ranking of the riskiest bookings
 
 
 def grid(space: dict) -> list[dict]:
@@ -24,6 +25,7 @@ def grid(space: dict) -> list[dict]:
 
 def fold_result(y_train, s_train, y_valid, s_valid) -> dict:
     return {"train_auc": roc_auc_score(y_train, s_train), "cv_auc": roc_auc_score(y_valid, s_valid),
+            "train_ap": average_precision_score(y_train, s_train), "cv_ap": average_precision_score(y_valid, s_valid),
             "train_cost_per_1000": 1000 * best_threshold(y_train, s_train)["total_cost"] / len(y_train),
             "cv_cost_per_1000": 1000 * best_threshold(y_valid, s_valid)["total_cost"] / len(y_valid)}
 
@@ -35,7 +37,7 @@ def sample_rows(index: np.ndarray, size: int) -> np.ndarray:
 
 
 def evaluate_config(name, params, X, y, folds, reducer=None, scale=None) -> list[dict]:
-    """Fit on each past window, score the following two months."""
+    """Fit on each past window, score the bookings created after it."""
     results = []
     for number, (past, future) in enumerate(folds, 1):
         past = sample_rows(past, SVM_TUNING_ROWS) if name == SVM else past
@@ -43,7 +45,8 @@ def evaluate_config(name, params, X, y, folds, reducer=None, scale=None) -> list
         pipe = build_pipeline(make_model(name, **params), NEEDS_SCALING[name] if scale is None else scale,
                               reducer() if reducer else None).fit(X.iloc[past], y[past])
         check = sample_rows(past, 5000)            # training-side score, on a sample for speed
-        row = fold_result(y[check], risk_scores(pipe, X.iloc[check]), y[future], risk_scores(pipe, X.iloc[future]))
+        score = fast_scorer(pipe)
+        row = fold_result(y[check], score(X.iloc[check]), y[future], score(X.iloc[future]))
         results.append({"fold": number, **row, "seconds": time.perf_counter() - start})
     return results
 
@@ -72,7 +75,7 @@ def evaluate_knn_grid(configs, X, y, folds) -> dict:
 def run_search() -> pd.DataFrame:
     train, _ = development_split()                 # the validation period is not used in this file
     X, y = features_and_target(train)
-    folds = time_folds(train["arrival_date"])
+    folds = time_folds(train)
     rows = []
     for name, space in GRIDS.items():
         configs = grid(space)
@@ -81,21 +84,21 @@ def run_search() -> pd.DataFrame:
             try:
                 result = shared.get(json.dumps(params)) or evaluate_config(name, params, X, y, folds)
             except Exception as error:             # keep technical failures in the log, then continue
-                log_run("EXP-3-search", name, evaluated_on="cross-validation", hyperparameters=params,
+                log_run("EXP-3-search-v2", name, evaluated_on="cross-validation", hyperparameters=params,
                         status="failed", error=repr(error))
                 continue
             table = pd.DataFrame(result)
             summary = {f"{c}_{stat}": getattr(table[c], stat)() for c in table.columns if c not in ("fold", "seconds")
                        for stat in ("mean", "std")}
             rows.append({"model": name, "params": json.dumps(params), **summary, "seconds": table["seconds"].sum()})
-            log_run("EXP-3-search", name, evaluated_on="cross-validation", hyperparameters=params, metrics=summary,
+            log_run("EXP-3-search-v2", name, evaluated_on="cross-validation", hyperparameters=params, metrics=summary,
                     runtime=table["seconds"].sum(), cost_per_1000=summary["cv_cost_per_1000_mean"],
                     preprocessing="impute + one-hot" + (" + scale" if NEEDS_SCALING[name] else ""))
         print(name, "done:", len(configs), "configurations", flush=True)
     never_flag = [1000 * y[future].mean() for _, future in folds]      # reference: cost of doing nothing
-    rows.append({"model": "Dummy: never flag", "params": "{}", "cv_auc_mean": .5, "seconds": 0.0,
+    rows.append({"model": "Dummy: never flag", "params": "{}", "cv_auc_mean": .5, "cv_ap_mean": np.mean([y[future].mean() for _, future in folds]), "seconds": 0.0,
                  "cv_cost_per_1000_mean": np.mean(never_flag), "cv_cost_per_1000_std": np.std(never_flag, ddof=1)})
-    out = pd.DataFrame(rows).sort_values(["model", "cv_cost_per_1000_mean"], kind="stable")
+    out = pd.DataFrame(rows).sort_values(["model", RANK_BY], ascending=[True, False], kind="stable")
     out.to_csv(config.RESULTS / "tuning_cv.csv", index=False)
     best = {n: json.loads(g.iloc[0]["params"]) for n, g in out[out.model.isin(GRIDS)].groupby("model")}
     (config.RESULTS / "best_params.json").write_text(json.dumps(best, indent=2) + "\n")

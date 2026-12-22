@@ -9,19 +9,18 @@ from src.config import SEED
 from src.models.knn_scratch import KNNScratch
 
 LR, DT, RF, KNN, SVM = "Logistic Regression", "Decision Tree", "Random Forest", "KNN (NumPy)", "SVM (RBF)"
-SIMPLICITY_ORDER = [LR, DT, RF, KNN, SVM]           # decision D7: used only to break ties
+MODEL_ORDER = [LR, DT, RF, KNN, SVM]
 NEEDS_SCALING = {LR: True, DT: False, RF: False, KNN: True, SVM: True}
 REFERENCE_THRESHOLD = {LR: 0.5, DT: 0.5, RF: 0.5, KNN: 0.5, SVM: 0.0}   # the SVM margin is not a 0-1 score
 
 DEFAULTS = {LR: {}, DT: {}, RF: {}, KNN: {"k": 5}, SVM: {}}
 
 GRIDS = {
-    LR: {"C": [0.001, 0.01, 0.1, 1, 10], "l1_ratio": [0, 1], "class_weight": [None, "balanced"]},
-    DT: {"max_depth": [2, 4, 6, 8, 10, 14, None], "min_samples_leaf": [20, 50, 200], "min_samples_split": [2, 500]},
-    RF: {"max_depth": [6, 10, 14, None], "min_samples_leaf": [5, 20, 50], "max_features": ["sqrt", 0.3],
-         "n_estimators": [100, 300]},
-    KNN: {"k": [1, 5, 15, 31, 51, 101, 201], "weights": ["uniform", "distance"]},
-    SVM: {"C": [0.1, 1, 10], "gamma": ["scale", 0.01, 0.1], "kernel": ["rbf"]},
+    LR: {"C": [0.0001, 0.001, 0.01, 0.1, 1, 10], "l1_ratio": [0, 1]},
+    DT: {"max_depth": [3, 4, 6, 8, 10, 14, None], "min_samples_leaf": [5, 20, 50, 200, 500]},
+    RF: {"max_depth": [8, 14, 20, None], "min_samples_leaf": [1, 3, 10, 30], "max_features": ["sqrt", 0.2], "n_estimators": [200]},
+    KNN: {"k": [5, 15, 31, 51, 101, 201, 401, 801], "weights": ["uniform", "distance"]},
+    SVM: {"C": [0.1, 1, 10, 100], "gamma": ["scale", 0.003, 0.01, 0.03, 0.1], "kernel": ["rbf"]},
 }
 
 

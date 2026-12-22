@@ -41,7 +41,8 @@ def test_unknown_category_does_not_crash():
 
 def test_folds_always_learn_from_the_past():
     arrival = pd.Series(pd.date_range("2015-07-01", "2016-06-30"))
-    folds = time_folds(arrival)
+    folds = time_folds(pd.DataFrame({"arrival_date": arrival, "lead_time": 0, "arrival_date_year": arrival.dt.year,
+                                     "arrival_date_month": arrival.dt.month_name(), "arrival_date_day_of_month": arrival.dt.day}))
     assert len(folds) == 3
     for past, future in folds:
         assert arrival.iloc[past].max() < arrival.iloc[future].min()

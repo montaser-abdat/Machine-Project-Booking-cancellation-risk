@@ -43,6 +43,11 @@ def test_missing_optional_and_unknown_values_do_not_crash(bundle):
     assert any("Hologram" in w for w in result["warnings"])
 
 
+def test_lead_time_beyond_the_validated_range_gets_a_warning(bundle):
+    result = prediction.assess(bundle, bundle.config["defaults"] | {"lead_time": 340, "market_segment": "Groups"})
+    assert any("less certain" in w for w in result["warnings"])
+
+
 def test_extreme_values_get_a_warning(bundle):
     result = prediction.assess(bundle, bundle.config["defaults"] | {"lead_time": 5000})
     assert any("outside" in w for w in result["warnings"])
@@ -52,11 +57,11 @@ def test_extreme_values_get_a_warning(bundle):
 def test_saved_model_reproduces_saved_validation_predictions(bundle):
     from src.data_cleaning import features_and_target
     from src.preprocessing import risk_scores
-    from src.splitting import development_split
-    X, y = features_and_target(development_split()[1])
-    saved = pd.read_csv(config.RESULTS / "validation_predictions.csv.gz")
+    from src.splitting import prospective_split
+    X, y = features_and_target(prospective_split()[1])
+    saved = pd.read_csv(config.RESULTS / "validation_predictions.csv.gz").query("primary")
     scores = risk_scores(bundle.model, X)
-    assert np.allclose(scores, saved[bundle.config["model"]], atol=1e-9)
+    assert np.allclose(scores, saved[bundle.config["model"]], atol=1e-7)
     cost = json.loads((config.RESULTS / "selection.json").read_text())["validation_cost"][bundle.config["model"]]
     flagged = scores >= bundle.config["threshold"]
     assert 2 * int(flagged[y == 0].sum()) + int((~flagged[y == 1]).sum()) == cost

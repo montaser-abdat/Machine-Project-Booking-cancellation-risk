@@ -33,16 +33,25 @@ def prospective_mask(df: pd.DataFrame, cutoff: pd.Timestamp) -> pd.Series:
     return arrival - pd.to_timedelta(df["lead_time"], unit="D") > cutoff
 
 
-# Expanding window inside the initial training year: always learn from the past, score the future.
-CV_CUTOFFS = [("2015-12-31", "2016-02-29"), ("2016-02-29", "2016-04-30"), ("2016-04-30", "2016-06-30")]
+def prospective_split() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Training rows, and the PRIMARY validation cohort: bookings created after the training period ended.
+
+    Older validation bookings are left out because the model did not exist when they were made, and
+    many of them had already been cancelled before it could have been trained (audit finding F1)."""
+    train, valid = development_split()
+    return train, valid[prospective_mask(valid, config.TRAIN_END)].reset_index(drop=True)
 
 
-def time_folds(arrival: pd.Series) -> list[tuple[np.ndarray, np.ndarray]]:
+# Inside the training year: learn from arrivals up to the cutoff, score every later-created booking.
+CV_CUTOFFS = ["2015-10-31", "2015-12-31", "2016-02-29"]
+
+
+def time_folds(train: pd.DataFrame) -> list[tuple[np.ndarray, np.ndarray]]:
     folds = []
-    for train_end, valid_end in CV_CUTOFFS:
-        train = arrival <= pd.Timestamp(train_end)
-        valid = (arrival > pd.Timestamp(train_end)) & (arrival <= pd.Timestamp(valid_end))
-        folds.append((np.flatnonzero(train), np.flatnonzero(valid)))
+    for cutoff in map(pd.Timestamp, CV_CUTOFFS):
+        past = train["arrival_date"] <= cutoff
+        future = (train["arrival_date"] > cutoff) & prospective_mask(train, cutoff)
+        folds.append((np.flatnonzero(past), np.flatnonzero(future)))
     return folds
 
 

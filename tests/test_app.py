@@ -14,7 +14,7 @@ PAGES = ["overview", "booking_assessment", "data_analysis", "model_evaluation", 
 
 def open_page(name=None):
     app = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=60).run()
-    return app.switch_page(f"pages/{name}.py").run() if name else app
+    return app.switch_page(f"app_pages/{name}.py").run() if name else app
 
 
 def press(app, label):
@@ -25,6 +25,11 @@ def press(app, label):
 def text_of(app):
     return " ".join([*(h.value for h in app.get("html") if hasattr(h, "value")), *(m.value for m in app.markdown),
                      *(c.value for c in app.caption), *(s.value for s in app.subheader)] + [str(h.proto) for h in app.get("html")])
+
+
+def test_no_folder_named_pages_exists():
+    """Streamlit would show a second menu and open pages without app.py (no style, wrong layout)."""
+    assert not (config.ROOT / "pages").exists()
 
 
 def test_app_starts():

@@ -20,7 +20,7 @@ def git_commit() -> str:
 
 
 def log_run(experiment_id: str, model: str, *, evaluated_on: str, hyperparameters=None, metrics=None,
-            features="16 approved features", preprocessing="", runtime=None, cost_per_1000=None,
+            features="15 approved features", preprocessing="", runtime=None, cost_per_1000=None,
             status="completed", error="", interpretation=""):
     """status: completed | unsuccessful (valid but poor result) | failed (technical error) | aborted."""
     row = dict(

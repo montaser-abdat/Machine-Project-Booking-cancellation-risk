@@ -33,7 +33,7 @@ NUMERIC_FEATURES = [
 BINARY_FEATURES = ["is_repeated_guest", "booked_via_agent", "booked_by_company"]
 CATEGORICAL_FEATURES = [
     "hotel", "arrival_date_month", "meal", "market_segment", "distribution_channel",
-    "reserved_room_type", "customer_type",
+    "reserved_room_type",
 ]
 FEATURES = NUMERIC_FEATURES + BINARY_FEATURES + CATEGORICAL_FEATURES
 
@@ -51,6 +51,7 @@ EXCLUDED_COLUMNS = {
     "country": "Often corrected only at check-in, so it encodes arrival (leakage).",
     "previous_cancellations": "Contradicts is_repeated_guest and marks whole cancelled groups (leakage).",
     "previous_bookings_not_canceled": "Same derivation as previous_cancellations (leakage risk).",
+    "customer_type": "Contradicts its definition for whole cancelled blocks, probably updated later (leakage risk).",
     "arrival_date_year": "Identifies the split period and cannot generalise to a new year.",
     "arrival_date_week_number": "Redundant with arrival month.",
     "arrival_date_day_of_month": "Used only to build the arrival date for the split.",

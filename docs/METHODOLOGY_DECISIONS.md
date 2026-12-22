@@ -12,7 +12,7 @@ The data paper (Antonio, de Almeida & Nunes, 2019) states that each row holds th
 - Remaining limitation: if a guest later changed one of these attributes, the dataset holds the changed value.
 
 ## D2. Features
-16 approved inputs (`src/config.py`). Every raw column has a documented decision in `DATA_DICTIONARY.md`.
+16 approved inputs at first (**15 since D12**, `src/config.py`). Every raw column has a documented decision in `DATA_DICTIONARY.md`.
 Beyond the five mandatory exclusions we also exclude `deposit_type`, `adr`, `days_in_waiting_list`,
 `total_of_special_requests`, `country`, `previous_cancellations` and `previous_bookings_not_canceled`.
 
@@ -55,13 +55,13 @@ so confidence intervals resample whole **arrival days**, not rows.
 | Missing `children` stays missing | Median imputation learned on training folds |
 | Long stays, large lead times and large groups are kept | Rare but possible |
 
-## D6. Cross-validation
+## D6. Cross-validation (superseded by D13)
 Three expanding-window folds inside the training year (validate on Jan-Feb, Mar-Apr, May-Jun 2016).
 Hyperparameters are ranked by the **mean minimum achievable cost per 1,000 bookings** over the folds. ROC-AUC is
 reported next to it. RBF-SVM tuning uses a random sample of at most 10,000 rows from each training fold, because kernel SVM
 cost grows faster than quadratically. The finalist is fitted on all training rows.
 
-## D7. Model selection (declared before the tuned comparison)
+## D7. Model selection (declared before the first comparison, superseded by D13)
 1. Each tuned model is fitted on the training period only.
 2. Its threshold minimises cost on validation. A cost tie goes to the higher threshold (fewer guests flagged).
 3. The lowest validation cost wins. Models within **1 %** of the lowest cost count as tied, and the simplest wins:
@@ -89,3 +89,27 @@ would need a different hotel dataset.
 ## D11. Final evaluation
 One run of `src/final_evaluation.py` after freezing. It creates the lock file *before* reading the test rows.
 Predeclared comparisons: never flag, always flag, random flagging at the training cancellation rate.
+
+---
+# Changes after the independent audit (2026-12-22, still before any 2017 evaluation)
+
+The student requested an independent audit. It found two errors in the decisions above. Details: `docs/INDEPENDENT_ML_AUDIT.md`.
+
+## D12. Corrected cohort and features
+- **Primary validation cohort:** arrivals July - December 2016 whose booking was **created after 30 June 2016**. The model did not exist
+  when older bookings were made, and 5,019 of them were already cancelled by then.
+- **`customer_type` removed.** Its value appears to be updated as arrival approaches.
+- The travel-agent code was tested as a replacement for the yes/no flag and gave no consistent gain, so the flag stays.
+
+## D13. Corrected tuning and selection
+- Three folds inside the training year (cutoffs 31 October, 31 December, 29 February). Each fold scores only bookings created after its cutoff.
+- Hyperparameters are ranked by mean **average precision**. The previous criterion, lowest achievable cost, is almost identical for every setting in the
+  corrected folds because flagging rarely pays off.
+- Selection: lowest cost on the primary cohort. Models within 1 % count as tied, and the tie is decided by cross-validated average precision, which does not use validation.
+
+**Disclosure.** The tie rule was changed from "simplest model" after development results had been seen, including Random Forest's better ranking.
+Under the old tie rule Logistic Regression would have been selected. The change does not affect the main conclusion, because all models cost practically the same as never flagging.
+
+## D14. Final evaluation cohorts (declared before the evaluation)
+Primary: 2017 arrivals created **after 31 December 2016**, when both the model and its threshold existed. Also reported: all 2017 arrivals, and
+bookings created after 30 June 2016. This replaces the single all-arrivals table in D11.

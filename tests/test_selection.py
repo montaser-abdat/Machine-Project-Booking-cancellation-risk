@@ -1,18 +1,9 @@
-"""The selection rule must follow the written decision D7."""
+"""Uncertainty of cost differences. The selection rule itself is tested in test_audit_regressions.py."""
 import numpy as np
 import pandas as pd
 
 from src import config
-from src.model_specs import DT, KNN, LR, RF, SVM
-from src.select_model import choose_model, day_bootstrap
-
-
-def test_lowest_cost_wins_when_clearly_better():
-    assert choose_model({LR: 1000, DT: 990, RF: 900, KNN: 950, SVM: 940}) == RF
-
-
-def test_simplest_model_wins_a_near_tie():
-    assert choose_model({LR: 1005, DT: 1200, RF: 1000, KNN: 1100, SVM: 998}) == LR
+from src.select_model import day_bootstrap
 
 
 def test_bootstrap_difference_is_zero_against_itself():

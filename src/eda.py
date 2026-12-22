@@ -20,6 +20,7 @@ def eda_table() -> pd.DataFrame:
     """Approved features plus target, arrival month and split."""
     clean = clean_bookings(load_development())
     return make_features(clean).assign(
+        customer_type=clean["customer_type"].to_numpy(),        # explored only, not a model input
         cancelled=clean[config.TARGET].to_numpy(), arrival_date=clean["arrival_date"].to_numpy(),
         split=clean["split"].to_numpy(), arrival_period=clean["arrival_date"].dt.to_period("M").astype(str).to_numpy())
 
