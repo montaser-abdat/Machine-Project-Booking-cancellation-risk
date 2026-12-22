@@ -1,0 +1,22 @@
+{
+  "selected_model": "SVM (RBF)",
+  "beats_never_flag": true,
+  "lowest_cost_model": "SVM (RBF)",
+  "tolerance": 0.01,
+  "threshold": 1.917320463547956,
+  "params": {
+    "C": 10,
+    "gamma": 0.01,
+    "kernel": "rbf"
+  },
+  "validation_cost": {
+    "Logistic Regression": 8859,
+    "Decision Tree": 9479,
+    "Random Forest": 8687,
+    "KNN (NumPy)": 9760,
+    "SVM (RBF)": 8541
+  },
+  "within_tolerance": [
+    "SVM (RBF)"
+  ]
+}

@@ -1,0 +1,10 @@
+measure,value
+Exact raw repeats beyond the first,22993
+"Identical features and target, beyond the first",31596
+Distinct feature patterns,45547
+Patterns with both outcomes,1447
+Rows in patterns with both outcomes,9424
+Validation rows whose pattern occurs in training,1025
+Validation rows with an unseen pattern,28457
+Largest pattern (rows),180
+Rows in patterns of 10 or more,20405

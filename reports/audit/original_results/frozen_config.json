@@ -1,0 +1,256 @@
+{
+  "version": "1.0.0",
+  "frozen_at_utc": "2026-12-22T20:26:54+00:00",
+  "git_commit_before_freeze": "01c04fe",
+  "model": "SVM (RBF)",
+  "params": {
+    "C": 10,
+    "gamma": 0.01,
+    "kernel": "rbf"
+  },
+  "threshold": 1.917320463547956,
+  "threshold_rule": "minimum validation cost, ties to the higher threshold",
+  "decision_rule": "flag for review if score >= threshold",
+  "features": [
+    "lead_time",
+    "stays_in_weekend_nights",
+    "stays_in_week_nights",
+    "adults",
+    "children",
+    "babies",
+    "is_repeated_guest",
+    "booked_via_agent",
+    "booked_by_company",
+    "hotel",
+    "arrival_date_month",
+    "meal",
+    "market_segment",
+    "distribution_channel",
+    "reserved_room_type",
+    "customer_type"
+  ],
+  "preprocessing": "median imputation + StandardScaler; most-frequent imputation + one-hot encoding (min_frequency=30)",
+  "training_policy": "fitted on arrivals 2015-07-01 to 2016-06-30 only, no refit",
+  "seed": 42,
+  "costs": {
+    "false_positive": 2,
+    "false_negative": 1
+  },
+  "metric_definitions": "src/metrics.py; positive class 1 = cancelled; average precision = step-wise PR area",
+  "score_groups": [
+    {
+      "group": 1,
+      "score_low": -2.8133875323991564,
+      "score_high": -1.2516742075279248,
+      "mean_score": -1.5090870715192777,
+      "bookings": 2949,
+      "cancellations": 517,
+      "observed_rate": 0.17531366564937267,
+      "enough_data": true
+    },
+    {
+      "group": 2,
+      "score_low": -1.2516408704377964,
+      "score_high": -1.125699360257604,
+      "mean_score": -1.182236558457571,
+      "bookings": 2949,
+      "cancellations": 651,
+      "observed_rate": 0.22075279755849442,
+      "enough_data": true
+    },
+    {
+      "group": 3,
+      "score_low": -1.1256429588004602,
+      "score_high": -1.0388926074988658,
+      "mean_score": -1.0809560373076377,
+      "bookings": 2948,
+      "cancellations": 726,
+      "observed_rate": 0.2462686567164179,
+      "enough_data": true
+    },
+    {
+      "group": 4,
+      "score_low": -1.0388885478910745,
+      "score_high": -0.9489563667435392,
+      "mean_score": -0.9953708653815541,
+      "bookings": 2947,
+      "cancellations": 821,
+      "observed_rate": 0.2785883949779437,
+      "enough_data": true
+    },
+    {
+      "group": 5,
+      "score_low": -0.9489560418776664,
+      "score_high": -0.8176865278623457,
+      "mean_score": -0.8892447971495047,
+      "bookings": 2948,
+      "cancellations": 1014,
+      "observed_rate": 0.3439620081411126,
+      "enough_data": true
+    },
+    {
+      "group": 6,
+      "score_low": -0.8176430369748411,
+      "score_high": -0.5927636030428098,
+      "mean_score": -0.7130684562070095,
+      "bookings": 2949,
+      "cancellations": 1090,
+      "observed_rate": 0.36961681926076634,
+      "enough_data": true
+    },
+    {
+      "group": 7,
+      "score_low": -0.592685687353862,
+      "score_high": -0.3043742260184634,
+      "mean_score": -0.45627046038310465,
+      "bookings": 2948,
+      "cancellations": 1158,
+      "observed_rate": 0.39280868385345996,
+      "enough_data": true
+    },
+    {
+      "group": 8,
+      "score_low": -0.3038655974528639,
+      "score_high": 0.10026228158382208,
+      "mean_score": -0.11929153512561026,
+      "bookings": 2948,
+      "cancellations": 1097,
+      "observed_rate": 0.3721166892808684,
+      "enough_data": true
+    },
+    {
+      "group": 9,
+      "score_low": 0.10030888331298923,
+      "score_high": 1.3287917462818888,
+      "mean_score": 0.553033115781627,
+      "bookings": 2948,
+      "cancellations": 1145,
+      "observed_rate": 0.3883989145183175,
+      "enough_data": true
+    },
+    {
+      "group": 10,
+      "score_low": 1.3308591560713199,
+      "score_high": 7.964389706667005,
+      "mean_score": 3.678059390677235,
+      "bookings": 2948,
+      "cancellations": 2665,
+      "observed_rate": 0.9040027137042063,
+      "enough_data": true
+    }
+  ],
+  "defaults": {
+    "lead_time": 56,
+    "stays_in_weekend_nights": 1,
+    "stays_in_week_nights": 2,
+    "adults": 2,
+    "children": 0,
+    "babies": 0,
+    "is_repeated_guest": 0,
+    "booked_via_agent": 1,
+    "booked_by_company": 0,
+    "hotel": "City Hotel",
+    "arrival_date_month": "May",
+    "meal": "BB",
+    "market_segment": "Online TA",
+    "distribution_channel": "TA/TO",
+    "reserved_room_type": "A",
+    "customer_type": "Transient"
+  },
+  "training_limits": {
+    "lead_time": [
+      0.0,
+      737.0
+    ],
+    "stays_in_weekend_nights": [
+      0.0,
+      18.0
+    ],
+    "stays_in_week_nights": [
+      0.0,
+      42.0
+    ],
+    "adults": [
+      0.0,
+      55.0
+    ],
+    "children": [
+      0.0,
+      10.0
+    ],
+    "babies": [
+      0.0,
+      10.0
+    ]
+  },
+  "categories": {
+    "hotel": [
+      "City Hotel",
+      "Resort Hotel"
+    ],
+    "arrival_date_month": [
+      "April",
+      "August",
+      "December",
+      "February",
+      "January",
+      "July",
+      "June",
+      "March",
+      "May",
+      "November",
+      "October",
+      "September"
+    ],
+    "meal": [
+      "BB",
+      "FB",
+      "HB",
+      "SC"
+    ],
+    "market_segment": [
+      "Aviation",
+      "Complementary",
+      "Corporate",
+      "Direct",
+      "Groups",
+      "Offline TA/TO",
+      "Online TA"
+    ],
+    "distribution_channel": [
+      "Corporate",
+      "Direct",
+      "GDS",
+      "TA/TO"
+    ],
+    "reserved_room_type": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "L"
+    ],
+    "customer_type": [
+      "Contract",
+      "Group",
+      "Transient",
+      "Transient-Party"
+    ]
+  },
+  "model_sha256": "9fbc92cbbe36bf8e4fb68cb4fa4edec2506b373f466b3323066de0781b5b3c86",
+  "dataset_sha256": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+  "split_manifest_sha256": "65b0f19cf7077923e7fb2b2dc676c5fa9ac37a71665587e9f1e0dcebc34c4aa6",
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0"
+  }
+}

@@ -1,0 +1,5 @@
+cohort,bookings,cancellation_rate,median_lead_time,flagged,tp,fp,cost,never_flag_cost,saving,saving_share
+All validation arrivals (original),29482,0.36917441150532526,84.0,2571,2495,76,8541,10884,2343,0.21527012127894152
+Already cancelled before the model existed,5019,1.0,244.0,2221,2221,0,2798,5019,2221,0.44251842996612867
+Still open at the cutoff,9993,0.20344240968678073,177.0,347,271,76,1914,2033,119,0.05853418593212001
+Created after the cutoff (prospective),14470,0.2648237733241189,25.0,3,3,0,3829,3832,3,0.0007828810020876764

@@ -1,0 +1,10 @@
+stage,rows,cancellations
+Raw development rows,78703,28479
+Removed: zero guests,-113,-14
+Rows after cleaning,78590,28465
+Recoded: meal Undefined to SC (no rows lost),756,197
+Imputed later: children missing (no rows lost),4,4
+Imputed later: segment or channel Undefined (no rows lost),5,4
+Kept: zero nights,535,19
+"Kept: zero adults, with children",160,53
+Kept: more than 10 adults,12,12

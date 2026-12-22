@@ -1,0 +1,10 @@
+step,rows
+Development rows in the raw file,78703
+Removed: no guests at all,113
+Rows kept,78590
+meal 'Undefined' recoded to SC (no meal package),756
+market_segment 'Undefined' treated as missing,2
+distribution_channel 'Undefined' treated as missing,5
+children missing (imputed in the pipeline),4
+agent NULL = no travel agent (structural),10640
+company NULL = no company (structural),74121

@@ -1,0 +1,21 @@
+lead_time,stays_in_weekend_nights,stays_in_week_nights,adults,children,babies,is_repeated_guest,via_agent,by_company,hotel,arrival_date_month,meal,market_segment,distribution_channel,reserved_room_type,customer_type,rows,rate
+277,1,2,2,0.0,0,0,0,0,City Hotel,November,BB,Groups,TA/TO,A,Transient,180,1.0
+304,0,3,2,0.0,0,0,1,0,City Hotel,November,BB,Offline TA/TO,TA/TO,A,Transient,85,1.0
+305,1,2,2,0.0,0,0,1,0,City Hotel,November,BB,Offline TA/TO,TA/TO,A,Transient,85,1.0
+405,0,2,2,0.0,0,0,1,0,City Hotel,August,BB,Groups,TA/TO,A,Transient,53,1.0
+245,2,4,1,0.0,0,0,1,0,City Hotel,July,BB,Offline TA/TO,TA/TO,A,Transient,50,1.0
+279,0,3,2,0.0,0,0,1,0,City Hotel,October,BB,Offline TA/TO,TA/TO,A,Transient,50,1.0
+317,0,2,2,0.0,0,0,1,0,City Hotel,September,BB,Offline TA/TO,TA/TO,A,Transient,50,1.0
+247,1,2,2,0.0,0,0,1,0,City Hotel,October,BB,Groups,TA/TO,A,Transient,42,1.0
+444,0,3,1,0.0,0,0,1,0,City Hotel,December,BB,Offline TA/TO,TA/TO,A,Transient,40,1.0
+280,1,2,2,0.0,0,0,1,0,City Hotel,September,BB,Offline TA/TO,TA/TO,A,Transient,32,1.0
+183,2,1,2,0.0,0,0,1,0,Resort Hotel,December,FB,Groups,TA/TO,A,Transient,30,1.0
+419,0,2,2,0.0,0,0,1,0,City Hotel,September,BB,Groups,TA/TO,A,Transient,30,1.0
+379,0,2,2,0.0,0,0,1,0,City Hotel,July,BB,Groups,TA/TO,A,Transient,30,1.0
+372,0,2,2,0.0,0,0,1,0,City Hotel,July,BB,Groups,TA/TO,A,Transient,30,1.0
+386,0,2,2,0.0,0,0,1,0,City Hotel,July,BB,Groups,TA/TO,A,Transient,30,1.0
+365,0,2,2,0.0,0,0,1,0,City Hotel,July,BB,Groups,TA/TO,A,Transient,30,1.0
+391,0,2,2,0.0,0,0,1,0,City Hotel,August,BB,Groups,TA/TO,A,Transient,30,1.0
+412,0,2,2,0.0,0,0,1,0,City Hotel,August,BB,Groups,TA/TO,A,Transient,30,1.0
+398,0,2,2,0.0,0,0,1,0,City Hotel,August,BB,Groups,TA/TO,A,Transient,30,1.0
+626,1,2,2,0.0,0,0,1,0,City Hotel,November,BB,Groups,TA/TO,A,Transient,30,1.0

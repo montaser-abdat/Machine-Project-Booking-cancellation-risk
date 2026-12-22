@@ -1,0 +1,6 @@
+model,reported_cost,exhaustive_minimum,thresholds_tried
+Logistic Regression,8859,8859,19533
+Decision Tree,9479,9479,175
+Random Forest,8687,8687,16778
+KNN (NumPy),9760,9760,18686
+SVM (RBF),8541,8541,19533

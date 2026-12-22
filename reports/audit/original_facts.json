@@ -1,0 +1,13 @@
+{
+  "flagged_rows": 2571,
+  "distinct_flagged_patterns": 175,
+  "share_of_flagged_rows_in_20_largest_patterns": 0.37611824192921045,
+  "shared_cancellation_events": {
+    "flagged_cancellations": 2495,
+    "in_an_event_with_5_or_more_training_rows": 743,
+    "largest_event_validation_rows": 697,
+    "largest_event_training_rows": 418
+  },
+  "dataset_sha256": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+  "final_test_evaluated": false
+}
