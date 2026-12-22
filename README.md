@@ -1,5 +1,6 @@
 # BookingGuard
 
+
 **Hotel Booking Cancellation Risk: A Machine Learning Decision Support System**
 
 Semester project, Data Mining & Machine Learning, An-Najah National University. Student: Montaser Abdat.
